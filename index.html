@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="投資淨值" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <title>投資淨值 Tracker V2.1</title>
+  <title>投資淨值 Tracker V2.2</title>
   <style>
     :root{
       --bg:#0b0f14; --panel:#121820; --panel2:#18212b; --text:#f5f7fa; --muted:#96a1ad;
@@ -123,10 +123,9 @@
       </div><div id="bigGauge" class="bigGauge"></div></div>
       <div class="acceleratorSub hidden" id="acceleratorDetail"></div>
       <div class="metricStrip">
-        <div><span class="label">目前總資產</span><strong id="homeAsset">—</strong></div>
-        <div><span class="label">NAV</span><strong id="homeNav">—</strong></div>
-        <div><span class="label">單日損益</span><strong id="heroDaily">—</strong></div>
+        <div class="heroMoney"><span class="label">目前總資產</span><strong id="homeAsset">—</strong></div>
         <div><span class="label">累計報酬</span><strong id="homeReturn">—</strong></div>
+        <div><span class="label" title="歷史任一正 NAV 低點至其後高點的最大漲幅">最大漲幅</span><strong id="statRunup">—</strong></div>
         <div><span class="label">最大回撤</span><strong id="statMdd">—</strong></div>
       </div>
     </div>
@@ -249,7 +248,7 @@
       <button class="settingAction" id="themeSetting"><span>日夜模式</span><span id="themeStatus"></span></button>
       <div class="settingRow"><span>隱私截圖模式</span><button id="privacySetting" role="switch" aria-label="隱私截圖模式" class="switch"></button></div>
     </div>
-    <div class="card"><div class="cardHeading"><h2><span data-icon="info"></span>版本管理</h2></div><div class="settingRow"><span>目前版本</span><strong>PWA V2.1</strong></div><div class="settingRow"><span>建置日期</span><span>2026/12/29</span></div><div class="settingRow"><span>資料儲存位置</span><span>本機 LocalStorage</span></div></div>
+    <div class="card"><div class="cardHeading"><h2><span data-icon="info"></span>版本管理</h2></div><div class="settingRow"><span>目前版本</span><strong>PWA V2.2</strong></div><div class="settingRow"><span>建置日期</span><span>2026/12/29</span></div><div class="settingRow"><span>資料儲存位置</span><span>本機 LocalStorage</span></div></div>
   </section>
 </div>
 
@@ -875,9 +874,17 @@
     const first=state.records[0],last=state.records.at(-1),cum=last.nav/100-1;
     const days=Math.max(1,(new Date(last.date)-new Date(first.date))/86400000);
     const cagr=days>=30?Math.pow(last.nav/100,365/days)-1:null;
-    let peak=state.records[0].nav,mdd=0;
-    state.records.forEach(r=>{peak=Math.max(peak,r.nav);mdd=Math.min(mdd,r.nav/peak-1)});
-    return {cum,cagr,mdd,last};
+    let peak=state.records[0].nav,mdd=0,trough=Infinity,runup=0;
+    state.records.forEach(r=>{
+      peak=Math.max(peak,r.nav);mdd=Math.min(mdd,r.nav/peak-1);
+      // Maximum run-up: only chronological trough-to-subsequent-peak pairs.
+      // Non-positive NAV cannot be a percentage-return denominator.
+      if(Number.isFinite(r.nav)&&r.nav>0){
+        trough=Math.min(trough,r.nav);
+        runup=Math.max(runup,r.nav/trough-1);
+      }
+    });
+    return {cum,cagr,mdd,runup,last};
   }
   function setClass(el,val){el.classList.remove('pos','neg');if(val>0)el.classList.add('pos');if(val<0)el.classList.add('neg')}
 
@@ -906,19 +913,37 @@
   $('#gaugeHelp').addEventListener('click',()=>$('#acceleratorDetail').classList.toggle('hidden'));
   $$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 
+  function fitHeroMetrics(){
+    if(currentPage!=='home')return;
+    $$('#page-home .metricStrip strong').forEach(el=>{
+      if(!el.clientWidth)return;
+      el.style.fontSize='';
+      const base=parseFloat(getComputedStyle(el).fontSize);
+      if(!Number.isFinite(base)||base<=0)return;
+      let size=base;
+      // Measure the real rendered glyphs; keep a small safety margin for rounding.
+      for(let attempt=0;attempt<5&&el.scrollWidth>el.clientWidth;attempt++){
+        size=Math.max(1,Math.floor(size*(el.clientWidth-.5)/el.scrollWidth*100)/100);
+        el.style.fontSize=size+'px';
+      }
+    });
+  }
+  const heroMetricsObserver=new ResizeObserver(fitHeroMetrics);
+  heroMetricsObserver.observe($('#page-home .metricStrip'));
+  if(document.fonts?.ready)document.fonts.ready.then(fitHeroMetrics);
   function renderHome(){
     recalc();const s=calcStats();
-    if(!s.last){drawGauge(null);['trendPrimaryValue','trendPrimaryReturn','spotLev','heroDaily','spotExposure','totalExposureRatio','homeBMine','homeBSp','homeBTw','homeAsset','homeNav','homeReturn','statReturn','statCagr','statMdd','statProfit','futExposure','futLev','acceleratorValue','chartDate','chartV1','chartV2','chartDailyProfit'].forEach(id=>$('#'+id).textContent='—');$('#trendPrimaryLabel').textContent=homeMode==='nav'?'NAV':'總資產';$('#trendPrimaryReturn').classList.toggle('hidden',homeMode!=='nav');$('#acceleratorDate').textContent='尚無資料';['homeBMine','homeBSp','homeBTw'].forEach(id=>$('#'+id+'Spark').innerHTML='');$('#exposureBar').style.width='0%';$('#exposureDateHint').textContent='';$('#acceleratorDetail').textContent='1倍現股 + 2倍ETF補充 + 綜合券商股票 + 期貨曝險 ÷ 總資產';updatePrivacyButtons();drawHome();return}
+    if(!s.last){drawGauge(null);['trendPrimaryValue','trendPrimaryReturn','spotLev','spotExposure','totalExposureRatio','homeBMine','homeBSp','homeBTw','homeAsset','homeReturn','statRunup','statReturn','statCagr','statMdd','statProfit','futExposure','futLev','acceleratorValue','chartDate','chartV1','chartV2','chartDailyProfit'].forEach(id=>$('#'+id).textContent='—');$('#trendPrimaryLabel').textContent=homeMode==='nav'?'NAV':'總資產';$('#trendPrimaryReturn').classList.toggle('hidden',homeMode!=='nav');$('#acceleratorDate').textContent='尚無資料';['homeBMine','homeBSp','homeBTw'].forEach(id=>$('#'+id+'Spark').innerHTML='');$('#exposureBar').style.width='0%';$('#exposureDateHint').textContent='';$('#acceleratorDetail').textContent='1倍現股 + 2倍ETF補充 + 綜合券商股票 + 期貨曝險 ÷ 總資產';updatePrivacyButtons();fitHeroMetrics();drawHome();return}
     if(currentPage==='home')$('#todayLabel').textContent='更新日期：'+s.last.date.replaceAll('-','/');
-    $('#homeAsset').textContent=displayMoney(s.last.asset).replace('NT$ ','NT$');$('#homeNav').textContent=s.last.nav.toFixed(2);
+    $('#homeAsset').textContent=displayMoney(s.last.asset).replace('NT$ ','NT$');
     $('#homeReturn').textContent=fmtPct(s.cum*100);setClass($('#homeReturn'),s.cum);
     $('#statReturn').textContent=fmtPct(s.cum*100);setClass($('#statReturn'),s.cum);
     $('#statCagr').textContent=s.cagr===null?'資料不足':fmtPct(s.cagr*100);if(s.cagr!==null)setClass($('#statCagr'),s.cagr);
     $('#statMdd').textContent=fmtPct(s.mdd*100);setClass($('#statMdd'),s.mdd);
     $('#statProfit').textContent=displayProfit(s.last.profit);setClass($('#statProfit'),s.last.profit);
-    $('#heroDaily').textContent=s.last.dailyProfit==null?'—':displayProfit(s.last.dailyProfit);setClass($('#heroDaily'),s.last.dailyProfit);
+    $('#statRunup').textContent=fmtPct(s.runup*100);setClass($('#statRunup'),s.runup);
     const b=benchSeries(false);['homeBMine','homeBSp','homeBTw'].forEach((id,k)=>{const v=[b.mine,b.sp,b.tw][k].at(-1);$('#'+id).textContent=Number.isFinite(v)?fmtPct(v-100):'—';setClass($('#'+id),v-100);$('#'+id+'Spark').innerHTML=sparkline([b.mine,b.sp,b.tw][k])});$('#homeBenchDate').textContent=b.rs.length?'基準日 '+b.rs[0].date+' · '+(state.settings.fxBench?'TWD':'原幣指數'):'尚無完整大盤資料';
-    updatePrivacyButtons();
+    updatePrivacyButtons();fitHeroMetrics();
     homeIndex=homeIndex===null?state.records.length-1:Math.min(homeIndex,state.records.length-1);drawHome();updateHomeInfo();
   }
   $('#segNav').addEventListener('click',()=>{homeMode='nav';$('#segNav').classList.add('active');$('#segAsset').classList.remove('active');drawHome();if(state.records.length)updateHomeInfo();else renderHome()});
