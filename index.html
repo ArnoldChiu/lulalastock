@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="投資淨值" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <title>投資淨值 Tracker V2.2</title>
+  <title>投資淨值 Tracker V2.3</title>
   <style>
     :root{
       --bg:#0b0f14; --panel:#121820; --panel2:#18212b; --text:#f5f7fa; --muted:#96a1ad;
@@ -118,7 +118,7 @@
   <section id="page-home">
     <div class="card heroCard">
       <div class="acceleratorTop"><div class="gaugeText">
-        <div class="acceleratorLabel">倉位加速計 <button class="textIcon" id="gaugeHelp" aria-label="計算說明">ⓘ</button></div>
+        <div class="acceleratorLabel"><svg class="icon rocketIcon" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><g transform="rotate(52 18 18)"><path d="M18 2C14 8 13 16 15 23H21C23 16 22 8 18 2Z M14 15L10 20V26L15 23 M22 15L26 20V26L21 23"/><circle cx="18" cy="12" r="2"/><path d="M15 27V30 M18 27V35 M21 27V30"/></g></svg><span>倉位加速計</span><button class="textIcon" id="gaugeHelp" aria-label="計算說明">ⓘ</button></div>
         <div class="acceleratorValue" id="acceleratorValue">—</div><div class="acceleratorSub" id="acceleratorDate">依目前資料</div>
       </div><div id="bigGauge" class="bigGauge"></div></div>
       <div class="acceleratorSub hidden" id="acceleratorDetail"></div>
@@ -153,7 +153,7 @@
   </section>
 
   <section id="page-benchmark" class="hidden">
-    <div class="card rangeCard"><div class="cardHeading"><h2>日期區間</h2></div><div class="rangeFields"><input id="benchStart" aria-label="開始日期" type="date"><span>–</span><input id="benchEnd" aria-label="結束日期" type="date"></div>
+    <div class="card rangeCard"><div class="cardHeading"><h2><span data-icon="calendarRange"></span>日期區間</h2></div><div class="rangeFields"><input id="benchStart" aria-label="開始日期" type="date"><span>–</span><input id="benchEnd" aria-label="結束日期" type="date"></div>
       <div class="rangeButtons" id="benchRanges"><button data-range="1M">1M</button><button data-range="3M">3M</button><button data-range="6M">6M</button><button data-range="YTD">YTD</button><button data-range="1Y">1Y</button><button data-range="all" class="active">全部</button></div>
     </div>
     <div class="card"><div class="cardHeading"><h2><span data-icon="trend"></span>累計報酬率</h2><span class="tag" id="benchUnit">基準 100</span></div><div class="legend"><span><i class="dot navDot"></i>我的 NAV</span><span><i class="dot spDot"></i>S&amp;P 500</span><span><i class="dot twDot"></i>台灣加權</span></div>
@@ -161,7 +161,7 @@
     </div>
     <div class="card"><div class="cardHeading"><h2><span data-icon="bars"></span>對比報酬</h2><span id="benchmarkDate" class="benchmarkDate">—</span></div><div class="triple benchCards">
       <div><span class="label"><i class="dot navDot"></i>我的 NAV</span><strong id="bMine">—</strong></div><div><span class="label"><i class="dot spDot"></i>S&amp;P 500</span><strong id="bSp">—</strong></div><div><span class="label"><i class="dot twDot"></i>台灣加權</span><strong id="bTw">—</strong></div></div></div>
-    <div class="card"><div class="cardHeading"><h2><span data-icon="layers"></span>超額報酬</h2></div><div class="settingRow"><span>vs S&amp;P 500</span><b id="alphaSp">—</b></div><div class="settingRow"><span>vs 台灣加權</span><b id="alphaTw">—</b></div><label class="inlineCheck"><input id="fxBench" type="checkbox"> S&amp;P 500 換算 TWD 報酬</label><div class="note">指數價格報酬，不含股息；以區間首筆完整資料為基準。</div></div>
+    <div class="card"><div class="cardHeading"><h2><span data-icon="layers"></span>超額報酬</h2></div><div class="settingRow"><span class="vsCompare"><span class="vsBadge">VS</span><span>S&amp;P 500</span></span><b id="alphaSp">—</b></div><div class="settingRow"><span class="vsCompare"><span class="vsBadge">VS</span><span>台灣加權</span></span><b id="alphaTw">—</b></div><label class="inlineCheck"><input id="fxBench" type="checkbox"> S&amp;P 500 換算 TWD 報酬</label><div class="note">指數價格報酬，不含股息；以區間首筆完整資料為基準。</div></div>
   </section>
 
   <section id="page-input" class="hidden">
@@ -172,7 +172,7 @@
       <div class="triple marketFields"><label>S&amp;P 500<input id="inSp" type="number" inputmode="decimal" step="0.01"><span id="spAutoHint" class="autoHint"></span></label><label>台灣加權<input id="inTw" type="number" inputmode="decimal" step="0.01"><span id="twAutoHint" class="autoHint"></span></label><label>USD/TWD<input id="inFx" type="number" inputmode="decimal" step="0.001"><span id="fxAutoHint" class="autoHint"></span></label></div><div class="note">可手動修正市場資料。</div>
     </div>
     <div class="card"><div class="cardHeading"><h2><span data-icon="layers"></span>帳戶淨值</h2><span class="note">TWD 為總資產基準</span></div>
-      <div id="accountInputs"></div>
+      <div class="note privacyEntryHint">隱私模式：點右上眼睛顯示數值後即可編輯。</div><div id="accountInputs"></div>
       <details class="accordion entryGroup"><summary><span data-icon="transfer"></span>資金流 <small>TWD / USD</small></summary><div class="accordionBody">
         <div class="formRow"><label>今日投入 TWD<input id="inDeposit" type="number" inputmode="decimal" step="1" value="0" data-money></label><label>今日提出 TWD<input id="inWithdraw" type="number" inputmode="decimal" step="1" value="0" data-money></label></div>
         <div class="formRow"><label>今日投入 USD<input id="inDepositUsd" type="number" inputmode="decimal" step="0.01" value="0" data-money></label><label>今日提出 USD<input id="inWithdrawUsd" type="number" inputmode="decimal" step="0.01" value="0" data-money></label></div>
@@ -185,7 +185,7 @@
   </section>
 
   <section id="page-records" class="hidden">
-    <div class="card rangeCard"><div class="cardHeading"><h2>日期區間</h2></div><div class="rangeFields"><input id="histStart" type="date" aria-label="開始日期"><span>–</span><input id="histEnd" type="date" aria-label="結束日期"></div><div class="rangeButtons" id="histRanges"><button data-range="month">本月</button><button data-range="3M">近3月</button><button data-range="all" class="active">全部</button></div><div id="histCount" class="note">共 0 筆紀錄</div></div>
+    <div class="card rangeCard"><div class="cardHeading"><h2><span data-icon="calendarRange"></span>日期區間</h2></div><div class="rangeFields"><input id="histStart" type="date" aria-label="開始日期"><span>–</span><input id="histEnd" type="date" aria-label="結束日期"></div><div class="rangeButtons" id="histRanges"><button data-range="month">本月</button><button data-range="3M">近3月</button><button data-range="all" class="active">全部</button></div><div id="histCount" class="note">共 0 筆紀錄</div></div>
     <div class="cardHeading listHeading"><h2><span data-icon="layers"></span>每日紀錄</h2><span class="note">最新日期優先</span></div><div id="recordCards"></div>
     <div id="recordTable" class="card scroll"><table><thead><tr><th>日期</th><th>單日損益</th><th>總資產</th><th>NAV</th><th>倉位加速計</th><th>操作</th></tr></thead><tbody id="recordsBody"></tbody></table></div>
   </section>
@@ -248,7 +248,7 @@
       <button class="settingAction" id="themeSetting"><span>日夜模式</span><span id="themeStatus"></span></button>
       <div class="settingRow"><span>隱私截圖模式</span><button id="privacySetting" role="switch" aria-label="隱私截圖模式" class="switch"></button></div>
     </div>
-    <div class="card"><div class="cardHeading"><h2><span data-icon="info"></span>版本管理</h2></div><div class="settingRow"><span>目前版本</span><strong>PWA V2.2</strong></div><div class="settingRow"><span>建置日期</span><span>2026/12/29</span></div><div class="settingRow"><span>資料儲存位置</span><span>本機 LocalStorage</span></div></div>
+    <div class="card"><div class="cardHeading"><h2><span data-icon="info"></span>版本管理</h2></div><div class="settingRow"><span>目前版本</span><strong>PWA V2.3</strong></div><div class="settingRow"><span>建置日期</span><span>2026/12/30</span></div><div class="settingRow"><span>資料儲存位置</span><span>本機 LocalStorage</span></div></div>
   </section>
 </div>
 
@@ -276,6 +276,7 @@
   const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
   const cssVar=n=>getComputedStyle(document.body).getPropertyValue(n).trim()||getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const icons={
+    calendarRange:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M7 14h3m4 0h3M7 17h10"/>',
     home:'<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',trend:'<path d="m3 17 6-6 4 4 8-9m-6 0h6v6"/>',bars:'<path d="M4 20V12m5 8V8m5 12V4m5 16V1"/>',transfer:'<path d="M3 8h17l-4-4m4 4-4 4M21 16H4l4-4m-4 4 4 4"/>',layers:'<path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/>',wallet:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M21 10h-6v5h6m-7-2.5h1"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-4 4-4 14 0 18 4-4 4-14 0-18"/>',settings:'<path d="m10 2-1 3-3 1-3-1-2 4 3 2v3l-2 2 2 4 3-1 3 1 1 2h4l1-3 3-1 2 1 2-4-2-2v-3l2-2-2-4-3 1-3-1-1-2z"/><circle cx="12" cy="12" r="3"/>',database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10v.5"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/>',upload:'<path d="M12 15V3m-5 5 5-5 5 5M3 15v5h18v-5"/>',moon:'<path d="M20.8 15A9 9 0 0 1 9 3.2 9 9 0 1 0 20.8 15z"/>',sun:'<circle cx="12" cy="12" r="4.6"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M20 4l-2 2M6 18l-2 2"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="m3 3 18 18M4 9l-2 3s4 7 10 7c2 0 3-.5 5-1.5M8 6c2-1 3-1 4-1 6 0 10 7 10 7s-1 2-3 4"/><path d="M9 9a4 4 0 0 0 6 6"/>',edit:'<path d="M4 20l5-1L21 7l-5-5L4 14zM13 5l6 6"/>',more:'<circle cx="4" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="20" cy="12" r="1"/>'};
   const icon=n=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(icons[n]||'')+'</svg>';
   const coin=()=>'<svg class="coin" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#938264"/><circle cx="16" cy="16" r="12.5" fill="#c6b18a"/><text x="16" y="23" text-anchor="middle" fill="#fff8e8" font-size="23" font-weight="bold">$</text></svg>';
@@ -617,6 +618,7 @@
     if(editingDate)loadForm(editingDate);
     else if(draftRecord)applyDraft(draftRecord);
     else updateEntryMode();
+    syncPrivacyMasks();
   }
 
   function mergeUs(items){const out=items.map(f=>({...f}));emptyUs().forEach(f=>{if(!out.some(x=>x.symbol===f.symbol))out.push(f)});return out}
@@ -630,6 +632,7 @@
       <label style="grid-column:2/4">Multiplier<input data-us="mult" type="number" step="0.01" value="${f.mult||1}"></label>`;
       wrap.appendChild(row);
     });
+    syncPrivacyMasks();
   }
   $('#addUsFut').addEventListener('click',()=>{
     const arr=collectUsFut();arr.push({symbol:'',qty:0,price:0,mult:1});renderUsFutures(arr)
@@ -889,11 +892,38 @@
   function setClass(el,val){el.classList.remove('pos','neg');if(val>0)el.classList.add('pos');if(val<0)el.classList.add('neg')}
 
 
+  // Keep numeric inputs intact for calculations, drafts and backups.
+  // A separate read-only display avoids browser-dependent password dots.
+  const PRIVACY_FIELDS='#page-input input[data-money],#page-input input[data-acct],#page-input input[data-broker-stock],#page-input #inLeveragedEtfSupplement,#page-input input[data-twqty],#page-input input[data-us="qty"]';
+  const privacyDisabledFields=new WeakMap();
+  function syncPrivacyMasks(){
+    const hidden=isAmountHidden();
+    $$(PRIVACY_FIELDS).forEach(el=>{
+      el.classList.add('privateValueInput');
+      let mask=el.nextElementSibling;
+      if(!mask?.classList.contains('privacyMask')){
+        mask=document.createElement('input');
+        mask.type='text';mask.className='privacyMask';mask.value='*****';
+        mask.disabled=true;mask.readOnly=true;mask.tabIndex=-1;
+        mask.setAttribute('aria-label','已隱藏的數值');
+        el.after(mask);
+      }
+      if(hidden){
+        if(!privacyDisabledFields.has(el))privacyDisabledFields.set(el,el.disabled);
+        if(document.activeElement===el)el.blur();
+        el.disabled=true;
+      }else if(privacyDisabledFields.has(el)){
+        el.disabled=privacyDisabledFields.get(el);
+        privacyDisabledFields.delete(el);
+      }
+    });
+  }
   function updatePrivacyButtons(){
     const hidden=isAmountHidden(),b=$('#privacyBtnProfit');
     document.documentElement.classList.toggle('privacy',hidden);
     b.innerHTML=icon(hidden?'eyeoff':'eye'); b.classList.toggle('active',hidden);b.setAttribute('aria-pressed',String(hidden));b.setAttribute('aria-label',hidden?'顯示金額':'隱藏金額');
     $('#privacySetting').setAttribute('aria-checked',String(hidden));
+    syncPrivacyMasks();
   }
   function toggleAmountPrivacy(){
     state.settings.hideAmounts=!state.settings.hideAmounts;save();updatePrivacyButtons();renderHome();renderRecords();
@@ -1001,9 +1031,46 @@
     canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);
     return resize;
   }
+  const BENCH_LABELS=['我的 NAV','S&P 500','台灣加權'];
+  function benchmarkLayout(ctx,w){
+    const font=w<340?'600 10px sans-serif':'600 11px sans-serif';
+    ctx.save();ctx.font=font;
+    const width=Math.ceil(Math.max(...BENCH_LABELS.map(label=>ctx.measureText(label).width)))+8;
+    ctx.restore();
+    return {font,width,height:w<340?16:17,l:w<340?39:48,r:width+10,t:20,b:28};
+  }
+  // Pack labels by their selected-day y coordinates, with an equal-height minimum gap.
+  function benchmarkLabelPositions(points,top,bottom,height){
+    const gap=height+3,lo=top+height/2,hi=bottom-height/2;
+    const result=points.map(p=>({...p,cy:Math.max(lo,Math.min(hi,p.py))})).sort((a,b)=>a.py-b.py||a.order-b.order);
+    for(let i=1;i<result.length;i++)result[i].cy=Math.max(result[i].cy,result[i-1].cy+gap);
+    if(result.length&&result.at(-1).cy>hi){
+      result.at(-1).cy=hi;
+      for(let i=result.length-2;i>=0;i--)result[i].cy=Math.min(result[i].cy,result[i+1].cy-gap);
+    }
+    return result;
+  }
+  function drawBenchmarkLabels(ctx,w,h,layout,series,index,y){
+    if(index==null||h-layout.t-layout.b<3*layout.height+6)return;
+    const bx=w-layout.width-2,edge=w-layout.r;
+    const points=series.map((s,i)=>({label:BENCH_LABELS[i],color:s.color,py:y(s.data[index]),order:i})).filter(p=>Number.isFinite(p.py));
+    const positions=benchmarkLabelPositions(points,layout.t,h-layout.b,layout.height);
+    ctx.save();ctx.font=layout.font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.setLineDash([]);
+    positions.forEach(p=>{
+      const by=p.cy-layout.height/2;
+      // Short leaders stay in the right margin; the selected-date dots keep their series colours.
+      ctx.beginPath();ctx.moveTo(edge+1,p.py);ctx.lineTo(bx-1,p.cy);ctx.strokeStyle=p.color;ctx.lineWidth=.8;ctx.stroke();
+      ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by,layout.width,layout.height,5);else ctx.rect(bx,by,layout.width,layout.height);
+      ctx.fillStyle=cssVar('--bench-label-bg');ctx.fill();
+      ctx.fillStyle=p.color+'20';ctx.fill();
+      ctx.strokeStyle=p.color;ctx.lineWidth=.8;ctx.stroke();
+      ctx.fillStyle=cssVar('--text');ctx.fillText(p.label,bx+layout.width/2,p.cy+.25);
+    });
+    ctx.restore();
+  }
   function drawLines(ctx,w,h,dpr,series,index,labels,hideAxis=false){
     ctx.save();ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);if(w<80||h<80){ctx.restore();return}
-    const homeStyle=ctx.canvas.id==='homeChart';const pad=homeStyle?{l:hideAxis?12:36,r:22,t:24,b:24}:{l:hideAxis?15:48,r:15,t:20,b:28};const vals=series.flatMap(s=>s.data).filter(Number.isFinite);
+    const homeStyle=ctx.canvas.id==='homeChart',benchStyle=ctx.canvas.id==='benchChart';const pad=homeStyle?{l:hideAxis?12:36,r:22,t:24,b:24}:benchStyle?benchmarkLayout(ctx,w):{l:hideAxis?15:48,r:15,t:20,b:28};if(w-pad.l-pad.r<24){ctx.restore();return}const vals=series.flatMap(s=>s.data).filter(Number.isFinite);
     if(vals.length<2){ctx.fillStyle=cssVar('--muted');ctx.textAlign='center';ctx.font='13px sans-serif';ctx.fillText('至少需要 2 筆資料',w/2,h/2);ctx.restore();return}
     let mn=Math.min(...vals),mx=Math.max(...vals);let span=mx-mn||Math.max(1,Math.abs(mx)*.04);mn-=span*.1;mx+=span*.1;
     const n=Math.max(...series.map(s=>s.data.length)),x=i=>pad.l+i*(w-pad.l-pad.r)/Math.max(1,n-1),y=v=>pad.t+(mx-v)/(mx-mn)*(h-pad.t-pad.b);
@@ -1013,6 +1080,7 @@
     series.forEach(s=>{ctx.strokeStyle=s.color;ctx.lineWidth=s.width||2.5;if(homeStyle){ctx.lineJoin='round';ctx.lineCap='round';ctx.shadowColor=s.color+'60';ctx.shadowBlur=cssVar('--home-chart-glow')==='1'?5:0}ctx.beginPath();let started=false;s.data.forEach((v,i)=>{if(!Number.isFinite(v)){started=false;return}if(!started){ctx.moveTo(x(i),y(v));started=true}else ctx.lineTo(x(i),y(v))});ctx.stroke();ctx.shadowBlur=0});
     if(index!=null&&index>=0&&index<n){ctx.strokeStyle=cssVar('--muted');ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x(index),pad.t);ctx.lineTo(x(index),h-pad.b);ctx.stroke();series.forEach(s=>{const v=s.data[index];if(Number.isFinite(v)){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(x(index),y(v),4,0,Math.PI*2);ctx.fill();ctx.strokeStyle=cssVar('--panel');ctx.stroke()}})}
     if(homeStyle && series.length===1 && index!=null && Number.isFinite(series[0].data[index])){const v=series[0].data[index],px=x(index),py=y(v),label=v.toFixed(2);ctx.font='600 12px sans-serif';const bw=ctx.measureText(label).width+14,bh=21,bx=Math.max(1,Math.min(w-bw-1,px-bw/2)),by=Math.max(1,py-bh-7);ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by,bw,bh,8);else ctx.rect(bx,by,bw,bh);ctx.fillStyle=cssVar('--chart-bubble-bg');ctx.fill();ctx.strokeStyle=series[0].color;ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=cssVar('--chart-bubble-text');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,bx+bw/2,by+bh/2);}
+    if(benchStyle&&index!=null&&index>=0&&index<n)drawBenchmarkLabels(ctx,w,h,pad,series,index,y);
     ctx.fillStyle=cssVar('--muted');ctx.font='11px sans-serif';ctx.textBaseline='alphabetic';const ticks=Math.min(5,n);for(let k=0;k<ticks;k++){const i=Math.round(k*(n-1)/Math.max(1,ticks-1));ctx.textAlign=k===0?'left':k===ticks-1?'right':'center';ctx.fillText(labels?.[i]||'',x(i),h-8)}ctx.restore();
   }
 
@@ -1058,7 +1126,7 @@
   $$('#benchRanges button').forEach(b=>b.addEventListener('click',()=>{benchRange=b.dataset.range;benchIndex=null;renderBenchmark()}));
   ['benchStart','benchEnd'].forEach(id=>$('#'+id).addEventListener('change',()=>{benchRange='custom';benchIndex=null;$$('#benchRanges button').forEach(b=>b.classList.remove('active'));renderBenchmark()}));
   const redrawBench=setupCanvas($('#benchChart'),(ctx,w,h,dpr)=>{const b=benchSeries();drawLines(ctx,w,h,dpr,[{data:b.mine,color:cssVar('--chart-nav'),width:3.2},{data:b.sp,color:cssVar('--chart-sp')},{data:b.tw,color:cssVar('--chart-tw')}],benchIndex,b.rs.map(r=>r.date.slice(5)))},(x,w)=>{
-    const b=benchSeries();if(!b.rs.length)return;benchIndex=Math.max(0,Math.min(b.rs.length-1,Math.round((x-48)/Math.max(1,w-63)*(b.rs.length-1))));updateBenchmarkInfo();redrawBench();
+    const b=benchSeries();if(!b.rs.length)return;const pad=benchmarkLayout($('#benchChart').getContext('2d'),w);benchIndex=Math.max(0,Math.min(b.rs.length-1,Math.round((x-pad.l)/Math.max(1,w-pad.l-pad.r)*(b.rs.length-1))));updateBenchmarkInfo();redrawBench();
   });
   $$('#histRanges button').forEach(b=>b.addEventListener('click',()=>{histRange=b.dataset.range;renderRecords()}));
   ['histStart','histEnd'].forEach(id=>$('#'+id).addEventListener('change',()=>{histRange='custom';$$('#histRanges button').forEach(b=>b.classList.remove('active'));renderRecords()}));
