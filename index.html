@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="投資淨值" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <title>投資淨值 Tracker V2.3</title>
+  <title>投資淨值 Tracker V2.4</title>
   <style>
     :root{
       --bg:#0b0f14; --panel:#121820; --panel2:#18212b; --text:#f5f7fa; --muted:#96a1ad;
@@ -153,7 +153,7 @@
   </section>
 
   <section id="page-benchmark" class="hidden">
-    <div class="card rangeCard"><div class="cardHeading"><h2><span data-icon="calendarRange"></span>日期區間</h2></div><div class="rangeFields"><input id="benchStart" aria-label="開始日期" type="date"><span>–</span><input id="benchEnd" aria-label="結束日期" type="date"></div>
+    <div class="card rangeCard"><div class="cardHeading"><h2><span data-icon="calendarRange"></span>日期區間</h2></div><div class="rangeFields"><span class="dateField"><input id="benchStart" aria-label="開始日期" type="date"><span class="dateDisplay" aria-hidden="true">—</span><span class="datePickerGlyph" data-icon="calendarRange" aria-hidden="true"></span></span><span>–</span><span class="dateField"><input id="benchEnd" aria-label="結束日期" type="date"><span class="dateDisplay" aria-hidden="true">—</span><span class="datePickerGlyph" data-icon="calendarRange" aria-hidden="true"></span></span></div>
       <div class="rangeButtons" id="benchRanges"><button data-range="1M">1M</button><button data-range="3M">3M</button><button data-range="6M">6M</button><button data-range="YTD">YTD</button><button data-range="1Y">1Y</button><button data-range="all" class="active">全部</button></div>
     </div>
     <div class="card"><div class="cardHeading"><h2><span data-icon="trend"></span>累計報酬率</h2><span class="tag" id="benchUnit">基準 100</span></div><div class="legend"><span><i class="dot navDot"></i>我的 NAV</span><span><i class="dot spDot"></i>S&amp;P 500</span><span><i class="dot twDot"></i>台灣加權</span></div>
@@ -165,49 +165,93 @@
   </section>
 
   <section id="page-input" class="hidden">
-    <div class="card"><div class="cardHeading"><h2>記錄日期</h2><input id="inDate" type="date" aria-label="記錄日期"></div>
+    <div class="card"><div class="cardHeading"><h2><span data-icon="calendarRange"></span>記錄日期</h2><span class="dateField"><input id="inDate" type="date" aria-label="記錄日期"><span class="dateDisplay" aria-hidden="true">—</span><span class="datePickerGlyph" data-icon="calendarRange" aria-hidden="true"></span></span></div>
       <div class="dateTools"><button id="prevDate">前一天</button><button id="todayDate" class="active">今天</button><button id="nextDate">後一天</button></div><div id="entryMode" class="modeNote"></div>
     </div>
     <div class="card"><div class="cardHeading"><h2><span data-icon="trend"></span>市場資料</h2><button class="miniBtn" id="refreshMarketData">↻ 自動抓取</button></div>
       <div class="triple marketFields"><label>S&amp;P 500<input id="inSp" type="number" inputmode="decimal" step="0.01"><span id="spAutoHint" class="autoHint"></span></label><label>台灣加權<input id="inTw" type="number" inputmode="decimal" step="0.01"><span id="twAutoHint" class="autoHint"></span></label><label>USD/TWD<input id="inFx" type="number" inputmode="decimal" step="0.001"><span id="fxAutoHint" class="autoHint"></span></label></div><div class="note">可手動修正市場資料。</div>
     </div>
     <div class="card"><div class="cardHeading"><h2><span data-icon="layers"></span>帳戶淨值</h2><span class="note">TWD 為總資產基準</span></div>
-      <div class="note privacyEntryHint">隱私模式：點右上眼睛顯示數值後即可編輯。</div><div id="accountInputs"></div>
-      <details class="accordion entryGroup"><summary><span data-icon="transfer"></span>資金流 <small>TWD / USD</small></summary><div class="accordionBody">
-        <div class="formRow"><label>今日投入 TWD<input id="inDeposit" type="number" inputmode="decimal" step="1" value="0" data-money></label><label>今日提出 TWD<input id="inWithdraw" type="number" inputmode="decimal" step="1" value="0" data-money></label></div>
-        <div class="formRow"><label>今日投入 USD<input id="inDepositUsd" type="number" inputmode="decimal" step="0.01" value="0" data-money></label><label>今日提出 USD<input id="inWithdrawUsd" type="number" inputmode="decimal" step="0.01" value="0" data-money></label></div>
-      </div></details>
-      <details class="accordion entryGroup"><summary><span data-icon="bars"></span>台股期貨 <small>微台 / 小台 / 台指 / 0050期 / 小型0050期</small></summary><div class="accordionBody"><div id="twFutures"></div><div class="note">新增商品請至設定；0050期價格可手動輸入。</div></div></details>
-      <details class="accordion entryGroup"><summary><span data-icon="globe"></span>海外期貨 <small>MES / MNQ</small></summary><div class="accordionBody"><div id="usFutures"></div><button class="btn secondary" id="addUsFut">＋ 新增海外期貨商品</button></div></details>
+      <div class="note privacyEntryHint">隱私模式：點右上眼睛顯示數值後即可編輯。</div>
+      <div id="accountInputs">
+        <details class="accordion entryGroup" id="twStockGroup" open><summary><span data-icon="stockMarket"></span><span class="entryGroupTitle">台股證券</span><small>元大 / 永豐</small></summary><div class="accordionBody" id="twStockInputs"></div></details>
+        <details class="accordion entryGroup"><summary><span data-icon="globalStock"></span><span class="entryGroupTitle">美股證券</span><small>複委託 / IBKR</small></summary><div class="accordionBody" id="usStockInputs"></div></details>
+        <details class="accordion entryGroup"><summary><span data-icon="bars"></span><span class="entryGroupTitle">台股期貨</span><small>台指期 / 0050期</small></summary><div class="accordionBody"><div id="twFutures"></div><div class="note">新增商品請至設定；0050期價格可手動輸入。</div></div></details>
+        <details class="accordion entryGroup"><summary><span data-icon="globe"></span><span class="entryGroupTitle">海外期貨</span><small>ES / NQ</small></summary><div class="accordionBody"><div id="usFutures"></div><div class="note">新增商品請至設定。</div></div></details>
+        <details class="accordion entryGroup"><summary><span data-icon="bank"></span><span class="entryGroupTitle">台股現金</span><small>TWD</small></summary><div class="accordionBody" id="cashInputs"></div></details>
+        <details class="accordion entryGroup"><summary><span data-icon="transfer"></span><span class="entryGroupTitle entryGroupTitleSpread"><span>資</span><span>金</span><span>流</span></span><small>TWD / USD</small></summary><div class="accordionBody">
+          <div class="formRow"><label>今日投入 TWD<input id="inDeposit" type="number" inputmode="decimal" step="1" value="0" data-money></label><label>今日提出 TWD<input id="inWithdraw" type="number" inputmode="decimal" step="1" value="0" data-money></label></div>
+          <div class="formRow"><label>今日投入 USD<input id="inDepositUsd" type="number" inputmode="decimal" step="0.01" value="0" data-money></label><label>今日提出 USD<input id="inWithdrawUsd" type="number" inputmode="decimal" step="0.01" value="0" data-money></label></div>
+        </div></details>
+      </div>
       <div class="note desktopHint">Enter 下一格 · Shift + Enter 上一格 · Ctrl / ⌘ + Enter 儲存</div>
       <div class="entryActions"><button class="btn" id="saveDaily">儲存今日資料</button><button class="btn secondary" id="carryPrev">重新帶入上一筆</button><button class="textButton" id="clearForm">清空</button></div>
     </div>
   </section>
 
   <section id="page-records" class="hidden">
-    <div class="card rangeCard"><div class="cardHeading"><h2><span data-icon="calendarRange"></span>日期區間</h2></div><div class="rangeFields"><input id="histStart" type="date" aria-label="開始日期"><span>–</span><input id="histEnd" type="date" aria-label="結束日期"></div><div class="rangeButtons" id="histRanges"><button data-range="month">本月</button><button data-range="3M">近3月</button><button data-range="all" class="active">全部</button></div><div id="histCount" class="note">共 0 筆紀錄</div></div>
-    <div class="cardHeading listHeading"><h2><span data-icon="layers"></span>每日紀錄</h2><span class="note">最新日期優先</span></div><div id="recordCards"></div>
-    <div id="recordTable" class="card scroll"><table><thead><tr><th>日期</th><th>單日損益</th><th>總資產</th><th>NAV</th><th>倉位加速計</th><th>操作</th></tr></thead><tbody id="recordsBody"></tbody></table></div>
+    <div class="card rangeCard"><div class="cardHeading"><h2><span data-icon="calendarRange"></span>日期區間</h2></div><div class="rangeFields"><span class="dateField"><input id="histStart" type="date" aria-label="開始日期"><span class="dateDisplay" aria-hidden="true">—</span><span class="datePickerGlyph" data-icon="calendarRange" aria-hidden="true"></span></span><span>–</span><span class="dateField"><input id="histEnd" type="date" aria-label="結束日期"><span class="dateDisplay" aria-hidden="true">—</span><span class="datePickerGlyph" data-icon="calendarRange" aria-hidden="true"></span></span></div><div class="rangeButtons" id="histRanges"><button data-range="month">本月</button><button data-range="3M">近3月</button><button data-range="all" class="active">全部</button></div><div id="histCount" class="note">共 0 筆紀錄</div></div>
+    <div class="card historyListCard"><div class="cardHeading"><h2><span data-icon="layers"></span>每日紀錄</h2><span class="note">最新日期優先</span></div><div id="recordCards"></div>
+    <div id="recordTable" class="scroll"><table><thead><tr><th>日期</th><th>單日損益</th><th>總資產</th><th>NAV</th><th>倉位加速計</th><th>操作</th></tr></thead><tbody id="recordsBody"></tbody></table></div></div>
   </section>
 
   <section id="page-settings" class="hidden">
     <div class="card"><div class="cardHeading"><h2><span data-icon="wallet"></span>帳戶與商品</h2></div>
-      <details class="settingsDetail"><summary>券商／帳戶管理 <small>新增、改名、停用帳戶</small></summary>
-      <div class="sectionTitle" style="margin-top:0"><h2>帳戶清單</h2><button class="btn secondary" id="addAccount" type="button">＋ 新增帳戶</button></div>
-      <div id="newAccountForm" class="newAccountBox hidden">
-        <div class="accountSettingGrid">
-          <label>帳戶名稱<input id="newAccountName" placeholder="例如：IBKR 主帳戶"></label>
-          <label>帳戶類型<select id="newAccountType"></select></label>
-          <label>幣別<select id="newAccountCurrency"><option>TWD</option><option>USD</option></select></label>
+      <details class="accordion manageGroup" data-management="twStock"><summary><span data-icon="stockMarket"></span><span class="manageGroupTitle">台股券商管理</span><small>元大 / 永豐</small></summary>
+        <div class="accordionBody manageBody">
+          <div class="manageList" id="manage-twStock"></div>
+          <button type="button" class="btn secondary addManagedItem" data-add-managed="twStock">＋ 新增帳戶</button>
+          <form class="newAccountBox manageForm hidden" data-management-form="twStock">
+            <div class="manageFormGrid  "><label>帳戶名稱<input name="accountName" placeholder="輸入帳戶名稱" required></label><label>幣別<select name="currency"><option>TWD</option><option>USD</option></select></label></div>
+            <div class="actions"><button type="submit" class="btn">建立帳戶</button><button type="button" class="btn secondary cancelManagedItem">取消</button></div>
+          </form>
+          <div class="note">改名及停用不會刪除歷史紀錄。</div>
         </div>
-        <div class="actions">
-          <button class="btn" id="createAccount" type="button">建立帳戶</button>
-          <button class="btn secondary" id="cancelAccount" type="button">取消</button>
+      </details>
+      <details class="accordion manageGroup" data-management="usStock"><summary><span data-icon="globalStock"></span><span class="manageGroupTitle">美股券商管理</span><small>複委託 / IBKR</small></summary>
+        <div class="accordionBody manageBody">
+          <div class="manageList" id="manage-usStock"></div>
+          <button type="button" class="btn secondary addManagedItem" data-add-managed="usStock">＋ 新增帳戶</button>
+          <form class="newAccountBox manageForm hidden" data-management-form="usStock">
+            <div class="manageFormGrid manageUsForm "><label>帳戶名稱<input name="accountName" placeholder="輸入帳戶名稱" required></label><label>帳戶性質<select name="accountKind"><option value="sub_broker">美股複委託</option><option value="overseas">海外綜合帳戶（IBKR 等）</option></select></label><label>幣別<select name="currency"><option>TWD</option><option selected>USD</option></select></label></div>
+            <div class="actions"><button type="submit" class="btn">建立帳戶</button><button type="button" class="btn secondary cancelManagedItem">取消</button></div>
+          </form>
+          <div class="note">改名及停用不會刪除歷史紀錄。</div>
         </div>
-      </div>
-      <div id="settingsAccounts"></div>
-      <div class="note">帳戶名稱可以隨時自由修改。歷史資料綁定內部 ID，因此改名不會讓舊資料斷掉。停用帳戶也不會刪除歷史資料。</div></details>
-      <details class="settingsDetail"><summary>期貨商品管理 <small>台股／海外期貨</small></summary><div id="futuresSettings"></div><button class="btn secondary" id="addFutureSetting">＋ 新增期貨商品</button><div class="note">乘數變更僅套用新紀錄；舊紀錄保留當日乘數。</div></details>
+      </details>
+      <details class="accordion manageGroup" data-management="twFuture"><summary><span data-icon="bars"></span><span class="manageGroupTitle">台股期貨管理</span><small>台指期 / 0050期</small></summary>
+        <div class="accordionBody manageBody">
+          <div class="manageList" id="manage-twFuture"></div>
+          <button type="button" class="btn secondary addManagedItem" data-add-managed="twFuture">＋ 新增期貨商品</button>
+          <form class="newAccountBox manageForm hidden" data-management-form="twFuture">
+            <div class="manageFormGrid  manageFutureForm"><label>商品代號<input name="productCode" placeholder="例如：TX" maxlength="20" required></label><label>名稱<input name="productName" placeholder="顯示名稱"></label><label>乘數（TWD／點）<input name="productMult" type="number" min="0.000001" step="any" inputmode="decimal" value="1" required></label></div>
+            <div class="actions"><button type="submit" class="btn">建立商品</button><button type="button" class="btn secondary cancelManagedItem">取消</button></div>
+          </form>
+          <div class="note">乘數變更僅套用新紀錄；舊紀錄保留當日乘數。</div>
+        </div>
+      </details>
+      <details class="accordion manageGroup" data-management="usFuture"><summary><span data-icon="globe"></span><span class="manageGroupTitle">美股期貨管理</span><small>ES / NQ</small></summary>
+        <div class="accordionBody manageBody">
+          <div class="manageList" id="manage-usFuture"></div>
+          <button type="button" class="btn secondary addManagedItem" data-add-managed="usFuture">＋ 新增期貨商品</button>
+          <form class="newAccountBox manageForm hidden" data-management-form="usFuture">
+            <div class="manageFormGrid  manageFutureForm"><label>商品代號<input name="productCode" placeholder="例如：ES" maxlength="20" required></label><label>名稱<input name="productName" placeholder="顯示名稱"></label><label>乘數（USD／點）<input name="productMult" type="number" min="0.000001" step="any" inputmode="decimal" value="1" required></label></div>
+            <div class="actions"><button type="submit" class="btn">建立商品</button><button type="button" class="btn secondary cancelManagedItem">取消</button></div>
+          </form>
+          <div class="note">乘數變更僅套用新紀錄；舊紀錄保留當日乘數。</div>
+        </div>
+      </details>
+      <details class="accordion manageGroup" data-management="cash"><summary><span data-icon="bank"></span><span class="manageGroupTitle">台股現金管理</span><small>TWD</small></summary>
+        <div class="accordionBody manageBody">
+          <div class="manageList" id="manage-cash"></div>
+          <button type="button" class="btn secondary addManagedItem" data-add-managed="cash">＋ 新增帳戶</button>
+          <form class="newAccountBox manageForm hidden" data-management-form="cash">
+            <div class="manageFormGrid  "><label>帳戶名稱<input name="accountName" placeholder="輸入帳戶名稱" required></label><label>幣別<select name="currency"><option>TWD</option><option>USD</option></select></label></div>
+            <div class="actions"><button type="submit" class="btn">建立帳戶</button><button type="button" class="btn secondary cancelManagedItem">取消</button></div>
+          </form>
+          <div class="note">改名及停用不會刪除歷史紀錄。</div>
+        </div>
+      </details>
     </div>
     <div class="card"><div class="cardHeading"><h2><span data-icon="bars"></span>市場資料</h2></div>
       <details class="settingsDetail"><summary>市場資料 API <small>Cloudflare Worker</small></summary><label>API 網址<input id="apiUrl" type="url" placeholder="https://...workers.dev"></label><button class="btn secondary" id="saveApi">儲存網址</button></details>
@@ -248,7 +292,7 @@
       <button class="settingAction" id="themeSetting"><span>日夜模式</span><span id="themeStatus"></span></button>
       <div class="settingRow"><span>隱私截圖模式</span><button id="privacySetting" role="switch" aria-label="隱私截圖模式" class="switch"></button></div>
     </div>
-    <div class="card"><div class="cardHeading"><h2><span data-icon="info"></span>版本管理</h2></div><div class="settingRow"><span>目前版本</span><strong>PWA V2.3</strong></div><div class="settingRow"><span>建置日期</span><span>2026/12/30</span></div><div class="settingRow"><span>資料儲存位置</span><span>本機 LocalStorage</span></div></div>
+    <div class="card"><div class="cardHeading"><h2><span data-icon="info"></span>版本管理</h2></div><div class="settingRow"><span>目前版本</span><strong>PWA V2.4</strong></div><div class="settingRow"><span>建置日期</span><span>2026/12/30</span></div><div class="settingRow"><span>資料儲存位置</span><span>本機 LocalStorage</span></div></div>
   </section>
 </div>
 
@@ -276,6 +320,9 @@
   const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
   const cssVar=n=>getComputedStyle(document.body).getPropertyValue(n).trim()||getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const icons={
+    stockMarket:'<path d="M3 20v-6m5 6V9m5 11v-4m5 4V7M3 10l5-5 5 5 8-8m-5 0h5v5"/>',
+    globalStock:'<path d="M11 21a9 9 0 1 1 9-10M3 12h16M6 6h12M6 18h5M12 3c-4 4-4 12 0 18M12 3c3 3 4 6 3 9"/><path d="m12 22 4-5 3 2 4-6m-4 0h4v4"/>',
+    bank:'<path d="m3 9 9-6 9 6H3zm2 2v8m5-8v8m4-8v8m5-8v8M3 21h18M2 19h20"/>',
     calendarRange:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M7 14h3m4 0h3M7 17h10"/>',
     home:'<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',trend:'<path d="m3 17 6-6 4 4 8-9m-6 0h6v6"/>',bars:'<path d="M4 20V12m5 8V8m5 12V4m5 16V1"/>',transfer:'<path d="M3 8h17l-4-4m4 4-4 4M21 16H4l4-4m-4 4 4 4"/>',layers:'<path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/>',wallet:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M21 10h-6v5h6m-7-2.5h1"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-4 4-4 14 0 18 4-4 4-14 0-18"/>',settings:'<path d="m10 2-1 3-3 1-3-1-2 4 3 2v3l-2 2 2 4 3-1 3 1 1 2h4l1-3 3-1 2 1 2-4-2-2v-3l2-2-2-4-3 1-3-1-1-2z"/><circle cx="12" cy="12" r="3"/>',database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10v.5"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/>',upload:'<path d="M12 15V3m-5 5 5-5 5 5M3 15v5h18v-5"/>',moon:'<path d="M20.8 15A9 9 0 0 1 9 3.2 9 9 0 1 0 20.8 15z"/>',sun:'<circle cx="12" cy="12" r="4.6"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M20 4l-2 2M6 18l-2 2"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="m3 3 18 18M4 9l-2 3s4 7 10 7c2 0 3-.5 5-1.5M8 6c2-1 3-1 4-1 6 0 10 7 10 7s-1 2-3 4"/><path d="M9 9a4 4 0 0 0 6 6"/>',edit:'<path d="M4 20l5-1L21 7l-5-5L4 14zM13 5l6 6"/>',more:'<circle cx="4" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="20" cy="12" r="1"/>'};
   const icon=n=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(icons[n]||'')+'</svg>';
@@ -343,6 +390,22 @@
     if(a.currency==='TWD')return 'tw_stock';
     return 'other';
   }
+  function ensureUsProducts(){
+    const defs=state.settings.usProducts;
+    DEFAULT_US.forEach(f=>{
+      const existing=defs.find(x=>String(x.code||'').toUpperCase()===f.code);
+      if(existing){existing.code=f.code;existing.mult=f.mult}
+      else defs.push({...f});
+    });
+    // Older versions allowed adding futures directly on a daily record.
+    // Recover those products into Settings without changing any history.
+    [...state.records].sort((a,b)=>String(b.date).localeCompare(String(a.date))).forEach(r=>{
+      (r.usFutures||[]).forEach(f=>{
+        const code=String(f.symbol||'').trim().toUpperCase();
+        if(code&&!defs.some(x=>String(x.code||'').toUpperCase()===code))defs.push({code,name:code,mult:num(f.mult)||1});
+      });
+    });
+  }
   function migrateState(){
     if(!state.accounts)state.accounts=[];
     if(!state.records)state.records=[];
@@ -351,6 +414,7 @@
     if(!['dark','light'].includes(state.settings.theme))state.settings.theme='dark';
     if(!Array.isArray(state.settings.twProducts))state.settings.twProducts=cloneObj(DEFAULT_TW);
     if(!Array.isArray(state.settings.usProducts))state.settings.usProducts=cloneObj(DEFAULT_US);
+    ensureUsProducts();
     DEFAULT_TW.forEach(f=>{if(!state.settings.twProducts.some(x=>x.code===f.code))state.settings.twProducts.push({...f})});
     state.records.forEach(r=>Object.entries(r.twFutures||{}).forEach(([code,f])=>{if(!state.settings.twProducts.some(x=>x.code===code))state.settings.twProducts.push({code,name:code,mult:num(f.mult)||1})}));
     if(typeof state.settings.hideAmounts!=='boolean')state.settings.hideAmounts=false;
@@ -369,7 +433,21 @@
   function toast(t){const x=$('#toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),1800)}
   function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   $('#todayLabel').textContent=new Intl.DateTimeFormat('zh-TW',{dateStyle:'full'}).format(new Date());
-  $('#inDate').value=today();
+  function syncDateDisplay(input){
+    const display=input.closest('.dateField')?.querySelector('.dateDisplay');
+    if(display)display.textContent=input.value?input.value.replaceAll('-','/'):'選擇日期';
+  }
+  function setDateValue(id,value){
+    const input=$('#'+id);
+    input.value=value;
+    syncDateDisplay(input);
+  }
+  $$('.dateField input[type="date"]').forEach(input=>{
+    input.addEventListener('input',()=>syncDateDisplay(input));
+    input.addEventListener('change',()=>syncDateDisplay(input));
+    syncDateDisplay(input);
+  });
+  setDateValue('inDate',today());
 
   function addDays(dateStr,days){
     const [y,m,d]=dateStr.split('-').map(Number);
@@ -401,7 +479,7 @@
       const f=(prev.twFutures||{})[c]||{};
       twFutures[c]={qty:num(f.qty),price:'',mult:twMult(c)};
     });
-    const usFutures=mergeUs((prev.usFutures||[]).map(f=>({symbol:f.symbol||'',qty:num(f.qty),price:'',mult:usDefs().find(x=>x.code===f.symbol)?.mult||num(f.mult)||1})));
+    const usFutures=mergeUs((prev.usFutures||[]).map(f=>({symbol:f.symbol||'',qty:num(f.qty),price:'',mult:usDefs().find(x=>x.code===String(f.symbol||'').trim().toUpperCase())?.mult||num(f.mult)||1})));
     return {
       date:dateStr,fx:prev.fx||'',values,leveragedEtfSupplement:num(prev.leveragedEtfSupplement),brokerStockValues:{...(prev.brokerStockValues||{})},deposit:0,withdraw:0,depositUsd:0,withdrawUsd:0,
       twFutures,usFutures,sp:'',tw:'',carriedFrom:prev.date
@@ -517,7 +595,7 @@
   function applyDraft(d){
     clearMarketHints();
     if(!d)return;
-    $('#inDate').value=d.date||today();
+    setDateValue('inDate',d.date||today());
     $('#inFx').value=d.fx??'';
     $('#inLeveragedEtfSupplement').value=d.leveragedEtfSupplement||0;
     $$('[data-broker-stock]').forEach(i=>{
@@ -567,13 +645,11 @@
   $('#quickAdd').addEventListener('click',()=>startNewRecord(today()));
 
   function renderInput(){
-    const wrap=$('#accountInputs');wrap.innerHTML='';
     const enabled=state.accounts.filter(a=>a.enabled);
-
     const desktop=window.matchMedia('(min-width:700px)').matches;
-    function group(title,note,open){const d=document.createElement('details');d.className='accordion';d.open=open||desktop;d.innerHTML='<summary>'+title+' <small>'+note+'</small></summary><div class="accordionBody"></div>';wrap.append(d);return d.lastElementChild}
-    let dest=group('台股證券','TWD',true);
-    $$('.entryGroup').forEach(d=>{d.open=desktop});
+    ['twStockInputs','usStockInputs','cashInputs'].forEach(id=>$('#'+id).innerHTML='');
+    let dest=$('#twStockInputs');
+    $$('.entryGroup').forEach(d=>{d.open=desktop||d.id==='twStockGroup'});
     function appendAccount(a){
       const label=document.createElement('label');label.className='acct';
       label.innerHTML=`<span><span class="acctMeta">${esc(a.name)}<span class="tag">${ACCOUNT_TYPES[a.type]||'其他'}</span><span class="tag">${a.currency}</span></span><span class="carryHint"></span></span>
@@ -583,7 +659,7 @@
       // 海外綜合帳戶（IBKR / FT / CS 等）額外輸入股票金額
       if(a.type==='overseas'){
         const sub=document.createElement('label');sub.className='subAcct';
-        sub.innerHTML=`<span><span class="acctMeta">↳#${esc(a.name)} 股票金額，有倍數ETF的金額也請乘上對應倍數<span class="tag">${a.currency}</span></span><span class="carryHint"></span></span>
+        sub.innerHTML=`<span><span class="acctMeta">↳#${esc(a.name)} 股票金額<span class="tag">${a.currency}</span></span><span class="carryHint"></span><span class="etfHint small">有倍數ETF的金額也請乘上對應倍數</span></span>
           <input data-broker-stock="${esc(a.id)}" type="number" inputmode="decimal" step="0.01" placeholder="股票市值">`;
         dest.appendChild(sub);
       }
@@ -597,21 +673,21 @@
     supplement.innerHTML=`<span><span class="supplementTitle">#2倍ETF補充</span>
       <span class="tag" style="margin-left:6px">TWD</span>
       <span class="carryHint"></span>
-      <span class="small muted" style="display:block;margin-top:4px">只填「額外曝險」；例如 6萬的 3倍ETF，這裡填 12萬。</span></span>
+      <span class="small etfHint">只填「額外曝險」；例如 6萬的 3倍ETF，這裡填 12萬。</span></span>
       <input id="inLeveragedEtfSupplement" type="number" inputmode="decimal" step="1" value="0" placeholder="額外曝險金額">`;
     dest.appendChild(supplement);
 
-    // 再列其他帳戶
-    dest=group('台股其他帳戶','現金／期貨權益',false);
-    enabled.filter(a=>!['tw_stock','sub_broker','overseas'].includes(a.type)).forEach(appendAccount);
-    dest=group('美股證券','複委託／IBKR',false);
+    // All existing account IDs/types remain unchanged, including futures cash/equity.
+    dest=$('#usStockInputs');
     enabled.filter(a=>['sub_broker','overseas'].includes(a.type)).forEach(appendAccount);
+    dest=$('#cashInputs');
+    enabled.filter(a=>!['tw_stock','sub_broker','overseas'].includes(a.type)).forEach(appendAccount);
     const tw=$('#twFutures');tw.innerHTML='';
     twDefs().forEach(({code,name,mult})=>{
       const row=document.createElement('div');row.className='fut';
-      row.innerHTML=`<label>${esc(name)}<input data-twprice="${code}" type="number" inputmode="decimal" step="0.01" placeholder="價格／點位"><span class="autoHint" data-auto-hint="tw-${code}"></span></label>
-      <label>口數<input data-twqty="${code}" type="number" inputmode="numeric" step="1" value="0"></label>
-      <div class="small muted" data-twmult="${code}" style="padding-bottom:14px">× NT$${mult.toLocaleString()}/點</div>`;
+      row.innerHTML=`<label><span class="futLabel" title="${esc(name)}">${esc(name)}</span><input data-twprice="${code}" type="number" inputmode="decimal" step="0.01" placeholder="價格／點位" aria-label="${esc(name)} 價格"></label>
+      <label><span class="futLabel">口數</span><input data-twqty="${code}" type="number" inputmode="numeric" step="1" value="0" aria-label="${esc(name)} 口數"></label>
+      <div class="futMultiplier small muted" data-twmult="${code}">× NT$${mult.toLocaleString()}/點</div><span class="autoHint futHint" data-auto-hint="tw-${code}"></span>`;
       tw.appendChild(row);
     });
     renderUsFutures(emptyUs());
@@ -621,22 +697,28 @@
     syncPrivacyMasks();
   }
 
-  function mergeUs(items){const out=items.map(f=>({...f}));emptyUs().forEach(f=>{if(!out.some(x=>x.symbol===f.symbol))out.push(f)});return out}
+  function mergeUs(items){
+    const out=items.map(f=>({...f}));
+    emptyUs().forEach(f=>{if(!out.some(x=>String(x.symbol||'').toUpperCase()===f.symbol))out.push(f)});
+    return out;
+  }
   function renderUsFutures(items){
     const wrap=$('#usFutures');wrap.innerHTML='';
     items.forEach((f,i)=>{
       const row=document.createElement('div');row.className='fut';row.dataset.i=i;
-      row.innerHTML=`<label>商品<input data-us="symbol" value="${esc(f.symbol||'')}" placeholder="MES"></label>
-      <label>口數<input data-us="qty" type="number" step="1" value="${f.qty||0}"></label>
-      <label>價格<input data-us="price" type="number" step="0.01" value="${f.price||0}"><span class="autoHint" data-auto-hint="us"></span></label>
-      <label style="grid-column:2/4">Multiplier<input data-us="mult" type="number" step="0.01" value="${f.mult||1}"></label>`;
+      const symbol=String(f.symbol||'').toUpperCase();
+      const def=usDefs().find(x=>x.code===symbol);
+      const name=def?.name&&def.name!==symbol?def.name+' ('+symbol+')':symbol;
+      // Loaded records retain their exact stored multiplier; settings apply to new drafts.
+      const mult=num(f.mult)||def?.mult||1;
+      row.innerHTML=`<input type="hidden" data-us="symbol" value="${esc(symbol)}"><input type="hidden" data-us="mult" value="${esc(mult)}">
+      <label><span class="futLabel" title="${esc(name)}">${esc(name)}</span><input data-us="price" type="number" inputmode="decimal" step="0.01" value="${esc(f.price??'')}" placeholder="價格／點位" aria-label="${esc(symbol)} 價格"></label>
+      <label><span class="futLabel">口數</span><input data-us="qty" type="number" inputmode="numeric" step="1" value="${esc(f.qty??0)}" aria-label="${esc(symbol)} 口數"></label>
+      <div class="futMultiplier small muted">× US$${mult.toLocaleString()}/點</div><span class="autoHint futHint" data-auto-hint="us"></span>`;
       wrap.appendChild(row);
     });
     syncPrivacyMasks();
   }
-  $('#addUsFut').addEventListener('click',()=>{
-    const arr=collectUsFut();arr.push({symbol:'',qty:0,price:0,mult:1});renderUsFutures(arr)
-  });
   function collectUsFut(){
     return $$('#usFutures .fut').map(r=>({
       symbol:r.querySelector('[data-us="symbol"]').value.trim().toUpperCase(),
@@ -666,7 +748,7 @@
   function loadForm(date){
     clearMarketHints();
     const r=state.records.find(x=>x.date===date);if(!r)return;
-    $('#inDate').value=r.date;$('#inFx').value=r.fx||'';
+    setDateValue('inDate',r.date);$('#inFx').value=r.fx||'';
     $('#inLeveragedEtfSupplement').value=r.leveragedEtfSupplement||0;
     $$('[data-broker-stock]').forEach(i=>{
       i.value=(r.brokerStockValues&&r.brokerStockValues[i.dataset.brokerStock])??'';
@@ -706,12 +788,12 @@
   });
   function moveInputDate(days){
     const d=addDays($('#inDate').value||today(),days);
-    if(editingDate){$('#inDate').value=d;updateEntryMode()}
+    if(editingDate){setDateValue('inDate',d);updateEntryMode()}
     else {draftRecord=makeCarryDraft(d);renderInput();if(!state.records.some(r=>r.date===d))setTimeout(fetchMarketAutoFill,0)}
   }
   $('#prevDate').addEventListener('click',()=>moveInputDate(-1));
   $('#todayDate').addEventListener('click',()=>{
-    if(editingDate){$('#inDate').value=today();updateEntryMode()}
+    if(editingDate){setDateValue('inDate',today());updateEntryMode()}
     else {draftRecord=makeCarryDraft(today());renderInput();if(!state.records.some(r=>r.date===today()))setTimeout(fetchMarketAutoFill,0)}
   });
   $('#nextDate').addEventListener('click',()=>moveInputDate(1));
@@ -719,7 +801,7 @@
   function dailyEntryFields(){
     const page=$('#page-input');
     if(!page || page.classList.contains('hidden'))return [];
-    return Array.from(page.querySelectorAll('input:not([type="file"]):not([type="checkbox"]):not([disabled]), select:not([disabled])'))
+    return Array.from(page.querySelectorAll('input:not([type="file"]):not([type="checkbox"]):not([type="hidden"]):not([disabled]), select:not([disabled])'))
       .filter(el=>{
         const style=window.getComputedStyle(el);
         return style.display!=='none' && style.visibility!=='hidden' && el.offsetParent!==null;
@@ -1101,7 +1183,7 @@
     const dt=new Date(last+'T12:00:00Z');const day=dt.getUTCDate();dt.setUTCDate(1);dt.setUTCMonth(dt.getUTCMonth()-months);const maxDay=new Date(Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()+1,0)).getUTCDate();dt.setUTCDate(Math.min(day,maxDay));return [dt.toISOString().slice(0,10),last];
   }
   function updateRange(prefix,mode){
-    const [a,b]=interval(mode,state.records);$('#'+prefix+'Start').value=a;$('#'+prefix+'End').value=b;
+    const [a,b]=interval(mode,state.records);setDateValue(prefix+'Start',a);setDateValue(prefix+'End',b);
     $$('#'+prefix+'Ranges button').forEach(x=>x.classList.toggle('active',x.dataset.range===mode));
   }
   function benchSeries(ranged=true){
@@ -1113,7 +1195,7 @@
   }
   function updateBenchmarkInfo(){
     const b=benchSeries();if(!b.rs.length){['bMine','bSp','bTw','alphaSp','alphaTw','benchmarkDate'].forEach(id=>$('#'+id).textContent='—');return}
-    const i=Math.max(0,Math.min(benchIndex??b.rs.length-1,b.rs.length-1));$('#benchmarkDate').textContent=b.rs[i].date;
+    const i=Math.max(0,Math.min(benchIndex??b.rs.length-1,b.rs.length-1));$('#benchmarkDate').textContent=b.rs[i].date.replaceAll('-','/');
     ['bMine','bSp','bTw'].forEach((id,k)=>{const v=[b.mine,b.sp,b.tw][k][i]-100;$('#'+id).textContent=fmtPct(v);setClass($('#'+id),v)});
     [['alphaSp',b.mine[i]-b.sp[i]],['alphaTw',b.mine[i]-b.tw[i]]].forEach(([id,v])=>{$('#'+id).textContent=(v>=0?'+':'')+v.toFixed(2)+' 個百分點';setClass($('#'+id),v)});
   }
@@ -1138,7 +1220,7 @@
     if(!rs.length){cards.innerHTML='<div class="card empty">此區間沒有紀錄</div>';body.innerHTML='<tr><td colspan="6" class="empty">此區間沒有紀錄</td></tr>'}
     rs.forEach(r=>{
       const amount=isAmountHidden()?'*****':'$'+Math.round(r.asset).toLocaleString('zh-TW'),p=r.dailyProfit==null?'—':isAmountHidden()?'*****':(r.dailyProfit>=0?'+':'−')+Math.abs(Math.round(r.dailyProfit)).toLocaleString('zh-TW'),cls=r.dailyProfit>0?'pos':r.dailyProfit<0?'neg':'',v=(r.positionAccelerator||0).toFixed(2),date=esc(r.date),day='日一二三四五六'[new Date(r.date+'T12:00:00Z').getUTCDay()];
-      const tr=document.createElement('tr');tr.innerHTML='<td>'+date+'</td><td class="'+cls+'">'+p+'</td><td>'+amount+'</td><td>'+r.nav.toFixed(2)+'</td><td>'+v+'x</td><td><button class="pill small" data-edit="'+date+'">編輯</button> <button class="pill small" data-del="'+date+'">刪除</button></td>';body.append(tr);
+      const tr=document.createElement('tr');tr.innerHTML='<td>'+date.replaceAll('-','/')+'</td><td class="'+cls+'">'+p+'</td><td><span class="historyCell">'+coin()+amount+'</span></td><td><span class="historyCell">'+icon('trend')+r.nav.toFixed(2)+'</span></td><td><span class="historyCell">'+miniGauge(r.positionAccelerator||0)+v+'x</span></td><td><button class="pill small" data-edit="'+date+'">編輯</button> <button class="pill small" data-del="'+date+'">刪除</button></td>';body.append(tr);
       const c=document.createElement('div');c.className='card recordCard';
       c.innerHTML='<div class="recordHead"><span class="recordDate">'+date.replaceAll('-','/')+'（'+day+'）</span><span class="recordProfit '+cls+'">'+p+'</span><div class="recordActions"><button data-edit="'+date+'" aria-label="編輯 '+date+'">'+icon('edit')+'</button><button data-more="'+date+'" aria-label="更多 '+date+'">'+icon('more')+'</button></div></div><div class="recordValues"><div class="moneyMetric" title="總資產">'+coin()+'<strong>'+amount+'</strong></div><div title="NAV">'+icon('trend')+'<strong>'+r.nav.toFixed(2)+'</strong></div><div title="倉位加速計">'+miniGauge(r.positionAccelerator||0)+'<strong>'+v+'x</strong></div></div><div class="recordMore hidden"><div class="settingRow">期貨名目曝險 <b>'+displayMoney(r.futExposure)+'</b></div><button class="pill small" data-edit="'+date+'">查看／修改明細</button><button class="pill small" data-del="'+date+'">刪除紀錄</button></div>';cards.append(c);
     });
@@ -1147,73 +1229,97 @@
     $$('[data-del]').forEach(b=>b.addEventListener('click',()=>{if(confirm('確定刪除 '+b.dataset.del+'？')){state.records=state.records.filter(r=>r.date!==b.dataset.del);recalc();save();homeIndex=null;benchIndex=null;renderRecords();toast('已刪除')}}));
   }
 
-  function typeOptions(selected){
-    return Object.entries(ACCOUNT_TYPES).map(([k,v])=>`<option value="${k}" ${selected===k?'selected':''}>${v}</option>`).join('');
+  // Match the existing Daily Entry routing. Never infer from a renamed account.
+  function managementGroup(a){
+    if(a.type==='tw_stock')return 'twStock';
+    if(['sub_broker','overseas'].includes(a.type))return 'usStock';
+    return 'cash';
   }
+  const accountManagementGroups=['twStock','usStock','cash'];
+  const currencyOptions=currency=>['TWD','USD'].map(c=>'<option '+(currency===c?'selected':'')+'>'+c+'</option>').join('');
   function renderSettings(){
-    const wrap=$('#settingsAccounts');wrap.innerHTML='';
+    accountManagementGroups.forEach(group=>{$('#manage-'+group).innerHTML=''});
     state.accounts.forEach(a=>{
-      const row=document.createElement('div');row.className='accountSetting';
-      row.innerHTML=`<div class="accountSettingGrid">
+      const group=managementGroup(a),wrap=$('#manage-'+group);
+      const row=document.createElement('div');row.className='accountSetting managedAccount';
+      // Existing types remain unchanged; only US account nature is displayed
+      // because it determines whether a separate stock-exposure field is needed.
+      const nature=group==='usStock'?(a.type==='overseas'?'海外綜合帳戶':'美股複委託'):'';
+      row.innerHTML=`<div class="accountSettingGrid managedAccountGrid">
         <label>顯示名稱<input data-sname="${esc(a.id)}" value="${esc(a.name)}"></label>
-        <label>類型<select data-stype="${esc(a.id)}">${typeOptions(a.type)}</select></label>
-        <label>幣別<select data-scur="${esc(a.id)}"><option ${a.currency==='TWD'?'selected':''}>TWD</option><option ${a.currency==='USD'?'selected':''}>USD</option></select></label>
+        <label>幣別<select data-scur="${esc(a.id)}">${currencyOptions(a.currency)}</select></label>
       </div>
       <div class="accountSettingFoot">
-        <label style="margin:0"><input data-senable="${esc(a.id)}" type="checkbox" ${a.enabled?'checked':''} style="width:auto;min-height:0;margin-right:8px">啟用</label>
-        <span class="small muted">內部 ID：${esc(a.id)}</span>
+        <label class="managedEnabled"><input data-senable="${esc(a.id)}" type="checkbox" ${a.enabled?'checked':''}>啟用</label>
+        ${nature?'<span class="small muted">'+nature+'</span>':''}
+        <span class="small muted managedId">ID：${esc(a.id)}</span>
       </div>`;
       wrap.appendChild(row);
     });
-    $$('[data-sname],[data-stype],[data-scur],[data-senable]').forEach(el=>el.addEventListener('change',()=>{
-      const id=el.dataset.sname||el.dataset.stype||el.dataset.scur||el.dataset.senable;
+    accountManagementGroups.forEach(group=>{
+      const wrap=$('#manage-'+group);
+      if(!wrap.childElementCount)wrap.innerHTML='<div class="note manageEmpty">尚無帳戶</div>';
+    });
+    $$('[data-sname],[data-scur],[data-senable]').forEach(el=>el.addEventListener('change',()=>{
+      const id=el.dataset.sname||el.dataset.scur||el.dataset.senable;
       const a=state.accounts.find(x=>x.id===id);if(!a)return;
-      if(el.dataset.sname)a.name=el.value.trim()||a.name;
-      if(el.dataset.stype)a.type=el.value;
+      if(el.dataset.sname){a.name=el.value.trim()||a.name;el.value=a.name}
       if(el.dataset.scur)a.currency=el.value;
       if(el.dataset.senable)a.enabled=el.checked;
       save();draftRecord=null;toast('帳戶設定已儲存');
     }));
-    $('#newAccountType').innerHTML=typeOptions($('#newAccountType').value||'tw_stock');
     $('#apiUrl').value=state.settings.marketApiUrl;renderFuturesSettings();applyTheme();updatePrivacyButtons();
   }
-
   function renderFuturesSettings(){
-    const wrap=$('#futuresSettings');wrap.innerHTML='';
-    [['台股期貨',twDefs()],['海外期貨',usDefs()]].forEach(([title,defs])=>{const h=document.createElement('div');h.className='sectionTitle';h.textContent=title;wrap.append(h);
-    defs.forEach(f=>{const row=document.createElement('div');row.className='futureSetting';row.innerHTML='<label>商品代號<input value="'+esc(f.code)+'" readonly></label><label>名稱<input value="'+esc(f.name)+'"></label><label>乘數<input type="number" min=".01" step="any" value="'+f.mult+'"></label>';const ins=row.querySelectorAll('input');ins[1].addEventListener('change',()=>{f.name=ins[1].value.trim()||f.name;save()});ins[2].addEventListener('change',()=>{if(Number(ins[2].value)>0){f.mult=Number(ins[2].value);save();toast('乘數已儲存')}else ins[2].value=f.mult});wrap.append(row)})});
+    [['twFuture',twDefs()],['usFuture',usDefs()]].forEach(([group,defs])=>{
+      const wrap=$('#manage-'+group);wrap.innerHTML='';
+      defs.forEach(f=>{
+        const row=document.createElement('div');row.className='futureSetting managedFuture';
+        const fixed=group==='usFuture'&&DEFAULT_US.some(x=>x.code===f.code);
+        row.innerHTML='<label>商品代號<input value="'+esc(f.code)+'" readonly></label><label>名稱<input value="'+esc(f.name)+'"></label><label>乘數<input type="number" min="0.000001" step="any" value="'+esc(f.mult)+'" '+(fixed?'readonly':'')+'></label>';
+        const ins=row.querySelectorAll('input');
+        ins[1].addEventListener('change',()=>{f.name=ins[1].value.trim()||f.name;ins[1].value=f.name;save();draftRecord=null});
+        ins[2].addEventListener('change',()=>{if(fixed){ins[2].value=f.mult;return}const m=Number(ins[2].value);if(Number.isFinite(m)&&m>0){f.mult=m;save();draftRecord=null;toast('乘數已儲存')}else ins[2].value=f.mult});
+        wrap.append(row);
+      });
+    });
   }
-  $('#addFutureSetting').addEventListener('click',()=>{
-    const group=prompt('輸入市場：TW（台股）或 US（海外）','TW');if(group===null)return;const kind=group.trim().toUpperCase();if(!['TW','US'].includes(kind)){toast('市場請輸入 TW 或 US');return}
-    const code=prompt('商品代號（英文、數字、底線）');if(!code)return;const c=code.trim().toUpperCase();if(!/^[A-Z0-9_]{1,20}$/.test(c)){toast('商品代號格式不正確');return}const defs=kind==='TW'?twDefs():usDefs();if(defs.some(f=>f.code===c)){toast('商品已存在');return}
-    const name=prompt('顯示名稱',c);if(name===null)return;const mult=Number(prompt('契約乘數（每點／每單位金額）','1'));if(!Number.isFinite(mult)||mult<=0){toast('乘數需大於 0');return}defs.push({code:c,name:name.trim()||c,mult});save();renderFuturesSettings();toast('已新增期貨商品');
+  function addManagedAccount(group,name,currency,kind){
+    const type=group==='twStock'?'tw_stock':group==='cash'?'tw_cash':group==='usStock'&&['sub_broker','overseas'].includes(kind)?kind:null;
+    name=String(name||'').trim();
+    if(!type||!name||!['TWD','USD'].includes(currency))return false;
+    let id;do{id='acct_'+uid()}while(state.accounts.some(a=>a.id===id));
+    state.accounts.push({id,name,type,currency,enabled:true});return true;
+  }
+  function addManagedFuture(group,code,name,mult){
+    const defs=group==='twFuture'?twDefs():group==='usFuture'?usDefs():null;
+    const c=String(code||'').trim().toUpperCase(),m=Number(mult);
+    if(!defs||!/^[A-Z0-9_]{1,20}$/.test(c))return '商品代號格式不正確';
+    if(defs.some(f=>String(f.code).toUpperCase()===c))return '商品已存在';
+    if(!Number.isFinite(m)||m<=0)return '乘數需大於 0';
+    defs.push({code:c,name:String(name||'').trim()||c,mult:m});return '';
+  }
+  $$('[data-management-form]').forEach(form=>{
+    const group=form.dataset.managementForm;
+    const addButton=$('[data-add-managed="'+group+'"]');
+    function closeForm(){form.reset();form.classList.add('hidden');addButton.classList.remove('hidden')}
+    addButton.addEventListener('click',()=>{form.reset();form.classList.remove('hidden');addButton.classList.add('hidden');form.querySelector('input').focus()});
+    form.querySelector('.cancelManagedItem').addEventListener('click',closeForm);
+    form.addEventListener('submit',e=>{
+      e.preventDefault();
+      const fields=new FormData(form);
+      if(accountManagementGroups.includes(group)){
+        if(!addManagedAccount(group,fields.get('accountName'),fields.get('currency'),fields.get('accountKind'))){toast('請輸入有效帳戶名稱與幣別');return}
+      }else{
+        const error=addManagedFuture(group,fields.get('productCode'),fields.get('productName'),fields.get('productMult'));
+        if(error){toast(error);return}
+      }
+      save();draftRecord=null;closeForm();renderSettings();
+      toast(accountManagementGroups.includes(group)?'已新增帳戶':'已新增期貨商品');
+    });
   });
   $('#saveApi').addEventListener('click',()=>{try{const u=new URL($('#apiUrl').value.trim());if(!['https:','http:'].includes(u.protocol)||u.username||u.password||u.search||u.hash)throw Error();state.settings.marketApiUrl=u.href.replace(/\/+$/,'');save();$('#apiStatus').textContent='已儲存 API 網址'}catch(e){toast('請輸入完整 HTTP／HTTPS 網址')}});
   $('#testApi').addEventListener('click',async()=>{const b=$('#testApi');b.disabled=true;$('#apiStatus').textContent='測試中…';try{const r=await fetch(state.settings.marketApiUrl.replace(/\/+$/,'')+'/health',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();$('#apiStatus').textContent='✓ API 可連線（'+(j.status||'JSON 回應正常')+'）'}catch(e){$('#apiStatus').textContent='連線失敗：'+e.message}finally{b.disabled=false}});
-  $('#addAccount').addEventListener('click',()=>{
-    $('#newAccountForm').classList.remove('hidden');
-    $('#newAccountName').focus();
-  });
-  $('#cancelAccount').addEventListener('click',()=>{
-    $('#newAccountForm').classList.add('hidden');
-    $('#newAccountName').value='';
-  });
-  $('#createAccount').addEventListener('click',()=>{
-    const name=$('#newAccountName').value.trim();
-    if(!name){toast('請輸入帳戶名稱');return}
-    state.accounts.push({
-      id:'acct_'+uid(),
-      name,
-      type:$('#newAccountType').value||'other',
-      currency:$('#newAccountCurrency').value||'TWD',
-      enabled:true
-    });
-    save();draftRecord=null;
-    $('#newAccountForm').classList.add('hidden');$('#newAccountName').value='';
-    renderSettings();toast('已新增帳戶：'+name);
-  });
-
-
   function csvEscape(v){
     if(v===null||v===undefined)return '';
     const s=String(v);
@@ -1543,7 +1649,7 @@
     });
 
     state.records.sort((a,b)=>a.date.localeCompare(b.date));
-    recalc();save();draftRecord=null;
+    ensureUsProducts();recalc();save();draftRecord=null;
     hideCsvPreview();renderHome();renderRecords();
     toast('CSV 完成：新增 '+added+'、更新 '+updated+'、略過 '+skipped);
   });
