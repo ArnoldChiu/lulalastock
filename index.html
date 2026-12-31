@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="投資淨值" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <title>投資淨值 Tracker V2.4</title>
+  <title>投資淨值 Tracker V2.5</title>
   <style>
     :root{
       --bg:#0b0f14; --panel:#121820; --panel2:#18212b; --text:#f5f7fa; --muted:#96a1ad;
@@ -117,7 +117,7 @@
 
   <section id="page-home">
     <div class="card heroCard">
-      <div class="acceleratorTop"><div class="gaugeText">
+      <div class="acceleratorTop" id="acceleratorTop" data-exposure-level="normal"><div class="gaugeText">
         <div class="acceleratorLabel"><svg class="icon rocketIcon" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><g transform="rotate(52 18 18)"><path d="M18 2C14 8 13 16 15 23H21C23 16 22 8 18 2Z M14 15L10 20V26L15 23 M22 15L26 20V26L21 23"/><circle cx="18" cy="12" r="2"/><path d="M15 27V30 M18 27V35 M21 27V30"/></g></svg><span>倉位加速計</span><button class="textIcon" id="gaugeHelp" aria-label="計算說明">ⓘ</button></div>
         <div class="acceleratorValue" id="acceleratorValue">—</div><div class="acceleratorSub" id="acceleratorDate">依目前資料</div>
       </div><div id="bigGauge" class="bigGauge"></div></div>
@@ -166,7 +166,7 @@
 
   <section id="page-input" class="hidden">
     <div class="card"><div class="cardHeading"><h2><span data-icon="calendarRange"></span>記錄日期</h2><span class="dateField"><input id="inDate" type="date" aria-label="記錄日期"><span class="dateDisplay" aria-hidden="true">—</span><span class="datePickerGlyph" data-icon="calendarRange" aria-hidden="true"></span></span></div>
-      <div class="dateTools"><button id="prevDate">前一天</button><button id="todayDate" class="active">今天</button><button id="nextDate">後一天</button></div><div id="entryMode" class="modeNote"></div>
+      <div class="dateTools"><button id="prevDate">前一天</button><button id="todayDate" class="active">今天</button><button id="nextDate">後一天</button></div><div id="entryMode" class="modeNote"></div><div id="historyEditTools" class="hidden"><div class="settingRow"><span>期貨名目曝險</span><b id="historyEditExposure"></b></div><button type="button" id="deleteEditedRecord" class="textButton historyDelete">刪除此筆紀錄</button></div>
     </div>
     <div class="card"><div class="cardHeading"><h2><span data-icon="trend"></span>市場資料</h2><button class="miniBtn" id="refreshMarketData">↻ 自動抓取</button></div>
       <div class="triple marketFields"><label>S&amp;P 500<input id="inSp" type="number" inputmode="decimal" step="0.01"><span id="spAutoHint" class="autoHint"></span></label><label>台灣加權<input id="inTw" type="number" inputmode="decimal" step="0.01"><span id="twAutoHint" class="autoHint"></span></label><label>USD/TWD<input id="inFx" type="number" inputmode="decimal" step="0.001"><span id="fxAutoHint" class="autoHint"></span></label></div><div class="note">可手動修正市場資料。</div>
@@ -176,8 +176,8 @@
       <div id="accountInputs">
         <details class="accordion entryGroup" id="twStockGroup" open><summary><span data-icon="stockMarket"></span><span class="entryGroupTitle">台股證券</span><small>元大 / 永豐</small></summary><div class="accordionBody" id="twStockInputs"></div></details>
         <details class="accordion entryGroup"><summary><span data-icon="globalStock"></span><span class="entryGroupTitle">美股證券</span><small>複委託 / IBKR</small></summary><div class="accordionBody" id="usStockInputs"></div></details>
-        <details class="accordion entryGroup"><summary><span data-icon="bars"></span><span class="entryGroupTitle">台股期貨</span><small>台指期 / 0050期</small></summary><div class="accordionBody"><div id="twFutures"></div><div class="note">新增商品請至設定；0050期價格可手動輸入。</div></div></details>
-        <details class="accordion entryGroup"><summary><span data-icon="globe"></span><span class="entryGroupTitle">海外期貨</span><small>ES / NQ</small></summary><div class="accordionBody"><div id="usFutures"></div><div class="note">新增商品請至設定。</div></div></details>
+        <details class="accordion entryGroup"><summary><span data-icon="bars"></span><span class="entryGroupTitle">台股期貨</span><small>台指期 / 0050期</small></summary><div class="accordionBody"><div id="twFutures"></div><div class="note">新增商品請至設定；0050期與小型0050期支援自動抓取，也可手動修改。</div></div></details>
+        <details class="accordion entryGroup"><summary><span data-icon="globe"></span><span class="entryGroupTitle">海外期貨</span><small>ES / NQ</small></summary><div class="accordionBody"><div id="usFutures"></div><div class="note">ETF 股數僅登錄於綜合券商帳戶的持倉；總資產仍填完整帳戶淨值。新增期貨商品請至設定。</div></div></details>
         <details class="accordion entryGroup"><summary><span data-icon="bank"></span><span class="entryGroupTitle">台股現金</span><small>TWD</small></summary><div class="accordionBody" id="cashInputs"></div></details>
         <details class="accordion entryGroup"><summary><span data-icon="transfer"></span><span class="entryGroupTitle entryGroupTitleSpread"><span>資</span><span>金</span><span>流</span></span><small>TWD / USD</small></summary><div class="accordionBody">
           <div class="formRow"><label>今日投入 TWD<input id="inDeposit" type="number" inputmode="decimal" step="1" value="0" data-money></label><label>今日提出 TWD<input id="inWithdraw" type="number" inputmode="decimal" step="1" value="0" data-money></label></div>
@@ -191,8 +191,13 @@
 
   <section id="page-records" class="hidden">
     <div class="card rangeCard"><div class="cardHeading"><h2><span data-icon="calendarRange"></span>日期區間</h2></div><div class="rangeFields"><span class="dateField"><input id="histStart" type="date" aria-label="開始日期"><span class="dateDisplay" aria-hidden="true">—</span><span class="datePickerGlyph" data-icon="calendarRange" aria-hidden="true"></span></span><span>–</span><span class="dateField"><input id="histEnd" type="date" aria-label="結束日期"><span class="dateDisplay" aria-hidden="true">—</span><span class="datePickerGlyph" data-icon="calendarRange" aria-hidden="true"></span></span></div><div class="rangeButtons" id="histRanges"><button data-range="month">本月</button><button data-range="3M">近3月</button><button data-range="all" class="active">全部</button></div><div id="histCount" class="note">共 0 筆紀錄</div></div>
-    <div class="card historyListCard"><div class="cardHeading"><h2><span data-icon="layers"></span>每日紀錄</h2><span class="note">最新日期優先</span></div><div id="recordCards"></div>
-    <div id="recordTable" class="scroll"><table><thead><tr><th>日期</th><th>單日損益</th><th>總資產</th><th>NAV</th><th>倉位加速計</th><th>操作</th></tr></thead><tbody id="recordsBody"></tbody></table></div></div>
+    <div class="card historyListCard"><div class="cardHeading"><h2><span data-icon="layers"></span>每日紀錄</h2><span class="note">最新日期優先</span></div><div id="recordTable" class="scroll" role="region" aria-label="歷史紀錄表"><table class="historyTable"><colgroup><col style="width:16%"><col style="width:28%"><col style="width:23%"><col style="width:18%"><col style="width:15%"></colgroup><thead><tr>
+      <th scope="col"><span class="historyColumn"><span data-icon="calendarRange"></span>日期</span></th>
+      <th scope="col"><span class="historyColumn"><span id="historyCoin"></span>總資產</span></th>
+      <th scope="col"><div class="historyColumn"><button type="button" id="historyProfitIcon" aria-label="損益顯示" aria-pressed="false" data-icon="profit"></button><span>損益</span></div></th>
+      <th scope="col"><span class="historyColumn"><span data-icon="trend"></span>NAV</span></th>
+      <th scope="col"><span class="historyColumn"><span id="historyGauge"></span>速度</span></th>
+    </tr></thead><tbody id="recordsBody"></tbody></table></div></div>
   </section>
 
   <section id="page-settings" class="hidden">
@@ -227,7 +232,7 @@
             <div class="manageFormGrid  manageFutureForm"><label>商品代號<input name="productCode" placeholder="例如：TX" maxlength="20" required></label><label>名稱<input name="productName" placeholder="顯示名稱"></label><label>乘數（TWD／點）<input name="productMult" type="number" min="0.000001" step="any" inputmode="decimal" value="1" required></label></div>
             <div class="actions"><button type="submit" class="btn">建立商品</button><button type="button" class="btn secondary cancelManagedItem">取消</button></div>
           </form>
-          <div class="note">乘數變更僅套用新紀錄；舊紀錄保留當日乘數。</div>
+          <div class="note">取消啟用會隱藏新增紀錄中的商品；有持倉須先確認平倉並儲存零口／股數。歷史紀錄與當日乘數保留。</div>
         </div>
       </details>
       <details class="accordion manageGroup" data-management="usFuture"><summary><span data-icon="globe"></span><span class="manageGroupTitle">美股期貨管理</span><small>ES / NQ</small></summary>
@@ -238,7 +243,7 @@
             <div class="manageFormGrid  manageFutureForm"><label>商品代號<input name="productCode" placeholder="例如：ES" maxlength="20" required></label><label>名稱<input name="productName" placeholder="顯示名稱"></label><label>乘數（USD／點）<input name="productMult" type="number" min="0.000001" step="any" inputmode="decimal" value="1" required></label></div>
             <div class="actions"><button type="submit" class="btn">建立商品</button><button type="button" class="btn secondary cancelManagedItem">取消</button></div>
           </form>
-          <div class="note">乘數變更僅套用新紀錄；舊紀錄保留當日乘數。</div>
+          <div class="note">取消啟用會隱藏新增紀錄中的商品；有持倉須先確認平倉並儲存零口／股數。歷史紀錄與當日乘數保留。</div>
         </div>
       </details>
       <details class="accordion manageGroup" data-management="cash"><summary><span data-icon="bank"></span><span class="manageGroupTitle">台股現金管理</span><small>TWD</small></summary>
@@ -287,12 +292,13 @@
         </div>
         <div class="note" style="margin-top:8px">確認匯入前會自動下載 JSON 備份，並在瀏覽器本機保存匯入前快照。</div>
       </div>
+      <button type="button" class="settingAction resetDataAction" id="resetData"><span data-icon="reset"></span><span class="resetDataLabel">重置所有資料<small>清除全部紀錄並恢復初始設定</small></span><span>›</span></button>
     </div>
     <div class="card"><div class="cardHeading"><h2><span data-icon="monitor"></span>顯示偏好</h2></div>
       <button class="settingAction" id="themeSetting"><span>日夜模式</span><span id="themeStatus"></span></button>
       <div class="settingRow"><span>隱私截圖模式</span><button id="privacySetting" role="switch" aria-label="隱私截圖模式" class="switch"></button></div>
     </div>
-    <div class="card"><div class="cardHeading"><h2><span data-icon="info"></span>版本管理</h2></div><div class="settingRow"><span>目前版本</span><strong>PWA V2.4</strong></div><div class="settingRow"><span>建置日期</span><span>2026/12/30</span></div><div class="settingRow"><span>資料儲存位置</span><span>本機 LocalStorage</span></div></div>
+    <div class="card"><div class="cardHeading"><h2><span data-icon="info"></span>版本管理</h2></div><div class="settingRow"><span>目前版本</span><strong>PWA V2.5</strong></div><div class="settingRow"><span>建置日期</span><span>2026/12/31</span></div><div class="settingRow"><span>資料儲存位置</span><span>本機 LocalStorage</span></div></div>
   </section>
 </div>
 
@@ -304,22 +310,71 @@
 <button class="navbtn" data-page="settings"><span class="navIcon" data-icon="settings"></span>設定</button>
 </div></nav>
 <div class="toast" id="toast"></div>
+<dialog id="resetDataDialog" aria-labelledby="resetDataTitle" aria-describedby="resetDataDescription">
+  <h2 id="resetDataTitle"><span data-icon="warning"></span>確定要重置所有資料？</h2>
+  <p id="resetDataDescription">此操作將永久清除所有投資紀錄、自訂帳戶、期貨商品、個人設定及本機匯入前備份，並恢復至程式初始狀態。</p>
+  <p class="resetWarning">此操作無法復原，建議先匯出 JSON 備份。</p>
+  <div class="resetDialogActions">
+    <button type="button" id="cancelResetData" autofocus>取消（N）</button>
+    <button type="button" id="confirmResetData">確認清除（Y）</button>
+  </div>
+</dialog>
 
 <script>
 (() => {
   const KEY='navTrackerPWA_v01';
   // MTX/MXF are legacy V1.5 storage IDs, not exchange ticker codes.
   const DEFAULT_TW=[{code:'MTX',name:'微台',mult:10},{code:'MXF',name:'小台',mult:50},{code:'TX',name:'台指',mult:200},{code:'NYF',name:'0050期',mult:10000},{code:'SRF',name:'小型0050期',mult:1000}];
-  const DEFAULT_US=[{code:'MES',name:'MES',mult:5},{code:'MNQ',name:'MNQ',mult:2}];
+  const DEFAULT_US=[{code:'MES',name:'MES',mult:5},{code:'MNQ',name:'MNQ',mult:2},{code:'ES',name:'ES',mult:50},{code:'NQ',name:'NQ',mult:20}];
+  const US_ETFS=['TQQQ','UPRO','SOXL'];
+  const ETF_MULT=3;
+  const etfSymbol=f=>String(f?.symbol||'').trim().toUpperCase();
+  const mergeEtfs=items=>US_ETFS.map(symbol=>{
+    const f=(items||[]).find(x=>etfSymbol(x)===symbol);
+    return {symbol,qty:f?.qty??0,price:f?.price??''};
+  });
+  const emptyEtfs=()=>mergeEtfs([]);
+  const hasEtfHoldings=r=>(r?.usEtfs||[]).some(f=>US_ETFS.includes(etfSymbol(f))&&num(f.qty)>0);
+  const invalidEtfs=r=>!Array.isArray(r?.usEtfs??[]) || (r.usEtfs||[]).some(f=>!US_ETFS.includes(etfSymbol(f))||!Number.isFinite(Number(f.qty))||Number(f.qty)<0||(Number(f.qty)>0&&(!Number.isFinite(Number(f.price))||Number(f.price)<=0))) || new Set((r.usEtfs||[]).map(etfSymbol)).size!==(r.usEtfs||[]).length;
+  const duplicateEtfs=r=>(r.usEtfs||[]).some(f=>num(f.qty)>0&&(r.usFutures||[]).some(g=>etfSymbol(f)===etfSymbol(g)&&num(g.qty)!==0));
   const twDefs=()=>state.settings.twProducts;
   const usDefs=()=>state.settings.usProducts;
+  // A missing enabled flag means enabled, for older JSON backups and new products.
+  const productEnabled=(group,code)=>{
+    if(group==='etf')return state.settings.usEtfEnabled?.[code]!==false;
+    return (group==='twFuture'?twDefs():usDefs()).find(f=>f.code===code)?.enabled!==false;
+  };
+  const shouldShowProduct=(group,code,entry,history=false)=>productEnabled(group,code)||num(entry?.qty)!==0||(history&&num(entry?.price)>0);
+  const latestRecord=()=>state.records.reduce((latest,r)=>!latest||r.date>latest.date?r:latest,null);
+  const findProductEntry=(r,group,code)=>group==='twFuture'?r?.twFutures?.[code]:(group==='etf'?r?.usEtfs:r?.usFutures)?.find(f=>etfSymbol(f)===code);
+  function setProductEnabled(group,code,enabled){
+    // A disabled product can no longer receive fresh quotes in normal entry.
+    // Do not silently hide a position in the latest saved record.
+    if(!enabled&&num(findProductEntry(latestRecord(),group,code)?.qty)!==0){
+      toast('最近一筆仍有持倉；請先確認已平倉並儲存零口／股數，再停用。');
+      return false;
+    }
+    if(group==='etf'){
+      state.settings.usEtfEnabled=state.settings.usEtfEnabled||{};
+      state.settings.usEtfEnabled[code]=enabled;
+    }else{
+      const f=(group==='twFuture'?twDefs():usDefs()).find(x=>x.code===code);
+      if(!f)return false;
+      f.enabled=enabled;
+    }
+    save();draftRecord=null;toast(enabled?'商品已啟用':'商品已停用，歷史紀錄保留');
+    return true;
+  }
   const twCodes=()=>twDefs().map(f=>f.code);
   const twMult=c=>twDefs().find(f=>f.code===c)?.mult||1;
-  const emptyTw=()=>Object.fromEntries(twDefs().map(f=>[f.code,{qty:0,price:'',mult:f.mult}]));
-  const emptyUs=()=>usDefs().map(f=>({symbol:f.code,qty:0,price:'',mult:f.mult}));
+  const emptyTw=()=>Object.fromEntries(twDefs().filter(f=>productEnabled('twFuture',f.code)).map(f=>[f.code,{qty:0,price:'',mult:f.mult}]));
+  const emptyUs=()=>usDefs().filter(f=>productEnabled('usFuture',f.code)).map(f=>({symbol:f.code,qty:0,price:'',mult:f.mult}));
   const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
   const cssVar=n=>getComputedStyle(document.body).getPropertyValue(n).trim()||getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const icons={
+    reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/>',
+    warning:'<path d="M10.3 3.9 2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4v.1"/>',
+    profit:'<path d="M3 20h18M6 16v-5m6 5V5m6 11V8"/><path d="m4 7 5-4 5 4 6-4"/>',
     stockMarket:'<path d="M3 20v-6m5 6V9m5 11v-4m5 4V7M3 10l5-5 5 5 8-8m-5 0h5v5"/>',
     globalStock:'<path d="M11 21a9 9 0 1 1 9-10M3 12h16M6 6h12M6 18h5M12 3c-4 4-4 12 0 18M12 3c3 3 4 6 3 9"/><path d="m12 22 4-5 3 2 4-6m-4 0h4v4"/>',
     bank:'<path d="m3 9 9-6 9 6H3zm2 2v8m5-8v8m4-8v8m5-8v8M3 21h18M2 19h20"/>',
@@ -366,8 +421,10 @@
     {id:'tf2',name:'台股期貨2 權益',type:'tw_futures',currency:'TWD',enabled:true},
     {id:'ibkr',name:'IBKR 總資產',type:'overseas',currency:'USD',enabled:true}
   ];
-  let state=load()||{accounts:DEFAULT_ACCOUNTS,records:[],settings:{fxBench:true,hideAmounts:false,marketApiUrl:'https://investment-market-api.arnold-chiu.workers.dev'}};
+  let state=load()||{accounts:cloneObj(DEFAULT_ACCOUNTS),records:[],settings:{fxBench:true,hideAmounts:false,marketApiUrl:'https://investment-market-api.arnold-chiu.workers.dev'}};
   let homeMode='nav', homeIndex=null, benchIndex=null, editingDate=null, draftRecord=null, currentPage='home', benchRange='all', histRange='all';
+  let historyProfitOverride=false;
+  let resetInProgress=false;
 
   const $=s=>document.querySelector(s);
   const $$=s=>Array.from(document.querySelectorAll(s));
@@ -379,7 +436,7 @@
 
   const num=v=>{const x=Number(v);return Number.isFinite(x)?x:0};
   const uid=()=>Math.random().toString(36).slice(2,9);
-  function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+  function save(){if(!resetInProgress)localStorage.setItem(KEY,JSON.stringify(state))}
   function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
   function inferType(a){
     const n=(a.name||'').toLowerCase();
@@ -417,6 +474,9 @@
     ensureUsProducts();
     DEFAULT_TW.forEach(f=>{if(!state.settings.twProducts.some(x=>x.code===f.code))state.settings.twProducts.push({...f})});
     state.records.forEach(r=>Object.entries(r.twFutures||{}).forEach(([code,f])=>{if(!state.settings.twProducts.some(x=>x.code===code))state.settings.twProducts.push({code,name:code,mult:num(f.mult)||1})}));
+    [...twDefs(),...usDefs()].forEach(f=>{if(typeof f.enabled!=='boolean')f.enabled=true});
+    if(!state.settings.usEtfEnabled||typeof state.settings.usEtfEnabled!=='object'||Array.isArray(state.settings.usEtfEnabled))state.settings.usEtfEnabled={};
+    US_ETFS.forEach(code=>{if(typeof state.settings.usEtfEnabled[code]!=='boolean')state.settings.usEtfEnabled[code]=true});
     if(typeof state.settings.hideAmounts!=='boolean')state.settings.hideAmounts=false;
     if(!state.settings.marketApiUrl)state.settings.marketApiUrl='https://investment-market-api.arnold-chiu.workers.dev';
     state.accounts.forEach(a=>{
@@ -466,7 +526,7 @@
       return {
         date:dateStr,fx:'',values:{},leveragedEtfSupplement:0,brokerStockValues:{},deposit:0,withdraw:0,depositUsd:0,withdrawUsd:0,
         twFutures:emptyTw(),
-        usFutures:emptyUs(),
+        usFutures:emptyUs(),usEtfs:emptyEtfs(),
         sp:'',tw:'',carriedFrom:null
       };
     }
@@ -477,22 +537,24 @@
     const twFutures={};
     twCodes().forEach(c=>{
       const f=(prev.twFutures||{})[c]||{};
+      if(!shouldShowProduct('twFuture',c,f))return;
       twFutures[c]={qty:num(f.qty),price:'',mult:twMult(c)};
     });
-    const usFutures=mergeUs((prev.usFutures||[]).map(f=>({symbol:f.symbol||'',qty:num(f.qty),price:'',mult:usDefs().find(x=>x.code===String(f.symbol||'').trim().toUpperCase())?.mult||num(f.mult)||1})));
+    const usFutures=mergeUs((prev.usFutures||[]).filter(f=>shouldShowProduct('usFuture',etfSymbol(f),f)).map(f=>({symbol:f.symbol||'',qty:num(f.qty),price:'',mult:usDefs().find(x=>x.code===String(f.symbol||'').trim().toUpperCase())?.mult||num(f.mult)||1})));
     return {
       date:dateStr,fx:prev.fx||'',values,leveragedEtfSupplement:num(prev.leveragedEtfSupplement),brokerStockValues:{...(prev.brokerStockValues||{})},deposit:0,withdraw:0,depositUsd:0,withdrawUsd:0,
-      twFutures,usFutures,sp:'',tw:'',carriedFrom:prev.date
+      twFutures,usFutures,usEtfs:mergeEtfs(prev.usEtfs).map(f=>({...f,price:''})),sp:'',tw:'',carriedFrom:prev.date
     };
   }
   function updateEntryMode(){
     const date=$('#inDate').value;
     const exists=state.records.some(r=>r.date===date);
     const box=$('#entryMode');
+    updateHistoryEditTools();
     if(editingDate){
       box.textContent='編輯模式：原日期 '+editingDate+'。日期也可以修改；儲存後會移動到新日期。';
     }else if(draftRecord && draftRecord.carriedFrom){
-      box.textContent='新增模式：已沿用 '+draftRecord.carriedFrom+' 的帳戶淨值、2倍ETF補充、綜合券商股票金額、USD/TWD 與期貨口數。今日資金流、期貨價格與 Benchmark 不沿用。';
+      box.textContent='新增模式：已沿用 '+draftRecord.carriedFrom+' 的帳戶淨值、2倍ETF補充、綜合券商股票金額、USD/TWD、期貨口數與 ETF 股數。今日資金流、期貨／ETF 價格與 Benchmark 不沿用。';
     }else if(exists){
       box.textContent='新增模式：'+date+' 已有紀錄；若儲存，系統會先詢問是否更新該日資料。';
     }else{
@@ -556,15 +618,30 @@
           autoHint($(`[data-auto-hint="tw-${code}"]`),'⚠ 自動取得失敗，可手動輸入','warn'));
       }
 
-      ['NYF','SRF'].forEach(code=>{const quote=data.futures?.[code.toLowerCase()];if(Number(quote?.value)>0){$('[data-twprice="'+code+'"]').value=quote.value;autoHint($('[data-auto-hint="tw-'+code+'"]'),'✓ 自動 · '+(quote.date||'—'))}else autoHint($('[data-auto-hint="tw-'+code+'"]'),'手動輸入','warn')});
-      const quotes={MES:data.futures?.mes,MNQ:data.futures?.mnq};
+      // Worker V1.1.1 returns independent latest available NYF/SRF monthly quotes.
+      // Never substitute the index futures price or zero on a missing quote.
+      ['NYF','SRF'].forEach(code=>{
+        const price=$(`[data-twprice="${code}"]`);
+        const hint=$(`[data-auto-hint="tw-${code}"]`);
+        if(!price)return;
+        const quote=data.futures?.[code.toLowerCase()];
+        const value=Number(quote?.value);
+        if(quote?.status!=='error' && Number.isFinite(value) && value>0){
+          price.value=value;
+          autoHint(hint,`✓ 自動 · ${quote.date||'—'}${quote.contract?` · ${quote.contract}`:''}`);
+        }else{
+          autoHint(hint,'⚠ 自動取得失敗，可手動輸入','warn');
+        }
+      });
+      const quotes={MES:data.futures?.mes,MNQ:data.futures?.mnq,ES:data.futures?.es,NQ:data.futures?.nq};
       $$('#usFutures .fut').forEach(row=>{
         const sym=(row.querySelector('[data-us="symbol"]')?.value||'').trim().toUpperCase();
-        const quote=quotes[sym];
-        if(!quote)return;
+        const isEtf=row.dataset.kind==='etf';
+        if(!isEtf&&!Object.hasOwn(quotes,sym))return;
+        const quote=isEtf?data.etfs?.[sym.toLowerCase()]:quotes[sym];
         const price=row.querySelector('[data-us="price"]');
         const hint=row.querySelector('[data-auto-hint="us"]');
-        if(Number(quote.value)>0){
+        if(quote?.status!=='error'&&Number.isFinite(Number(quote?.value))&&Number(quote?.value)>0){
           if(price)price.value=quote.value;
           autoHint(hint,`✓ 自動 · ${quote.date||'—'}`);
         }else{
@@ -625,11 +702,12 @@
       if(q)q.value=f.qty??0;
       if(pr)pr.value=f.price??'';
     });
-    renderUsFutures(mergeUs(d.usFutures||[]));
+    renderUsFutures(mergeUs(d.usFutures||[]),mergeEtfs(d.usEtfs));
     updateEntryMode();
   }
 
   function page(name){
+    if(name!=='records')resetHistoryProfitOverride();
     currentPage=name;document.body.dataset.page=name;
     const titles={home:'投資淨值',benchmark:'大盤對比',input:'每日記錄',records:'歷史紀錄',settings:'設定'},subs={home:'更新日期：'+(state.records.at(-1)?.date||today()),benchmark:'NAV vs Benchmark',input:'TWD 為總資產基準',records:'每日淨值與資產變化',settings:'帳戶、資料與偏好'};
     $('#pageTitle').textContent=titles[name];$('#todayLabel').textContent=subs[name];window.scrollTo(0,0);
@@ -659,7 +737,7 @@
       // 海外綜合帳戶（IBKR / FT / CS 等）額外輸入股票金額
       if(a.type==='overseas'){
         const sub=document.createElement('label');sub.className='subAcct';
-        sub.innerHTML=`<span><span class="acctMeta">↳#${esc(a.name)} 股票金額<span class="tag">${a.currency}</span></span><span class="carryHint"></span><span class="etfHint small">有倍數ETF的金額也請乘上對應倍數</span></span>
+        sub.innerHTML=`<span><span class="acctMeta">↳#${esc(a.name)} 股票金額<span class="tag">${a.currency}</span></span><span class="carryHint"></span><span class="etfHint small">不含下方另行登錄的 TQQQ／UPRO／SOXL 曝險；其他持倉依原規則填寫。</span></span>
           <input data-broker-stock="${esc(a.id)}" type="number" inputmode="decimal" step="0.01" placeholder="股票市值">`;
         dest.appendChild(sub);
       }
@@ -683,13 +761,21 @@
     dest=$('#cashInputs');
     enabled.filter(a=>!['tw_stock','sub_broker','overseas'].includes(a.type)).forEach(appendAccount);
     const tw=$('#twFutures');tw.innerHTML='';
-    twDefs().forEach(({code,name,mult})=>{
+    const entrySource=editingDate?state.records.find(r=>r.date===editingDate):draftRecord;
+    twDefs().filter(f=>shouldShowProduct('twFuture',f.code,entrySource?.twFutures?.[f.code],!!editingDate)).forEach(({code,name,mult})=>{
       const row=document.createElement('div');row.className='fut';
+      if(!productEnabled('twFuture',code))name+='（已停用）';
       row.innerHTML=`<label><span class="futLabel" title="${esc(name)}">${esc(name)}</span><input data-twprice="${code}" type="number" inputmode="decimal" step="0.01" placeholder="價格／點位" aria-label="${esc(name)} 價格"></label>
       <label><span class="futLabel">口數</span><input data-twqty="${code}" type="number" inputmode="numeric" step="1" value="0" aria-label="${esc(name)} 口數"></label>
       <div class="futMultiplier small muted" data-twmult="${code}">× NT$${mult.toLocaleString()}/點</div><span class="autoHint futHint" data-auto-hint="tw-${code}"></span>`;
+      if(['NYF','SRF'].includes(code)){
+        row.querySelector('[data-twprice]').addEventListener('input',()=>{
+          autoHint(row.querySelector('[data-auto-hint]'),'手動輸入','warn');
+        });
+      }
       tw.appendChild(row);
     });
+    if(!tw.children.length)tw.innerHTML='<div class="note">沒有啟用的台股期貨商品，請至設定啟用。</div>';
     renderUsFutures(emptyUs());
     if(editingDate)loadForm(editingDate);
     else if(draftRecord)applyDraft(draftRecord);
@@ -702,25 +788,43 @@
     emptyUs().forEach(f=>{if(!out.some(x=>String(x.symbol||'').toUpperCase()===f.symbol))out.push(f)});
     return out;
   }
-  function renderUsFutures(items){
+  function renderUsFutures(items,etfs=emptyEtfs()){
     const wrap=$('#usFutures');wrap.innerHTML='';
-    items.forEach((f,i)=>{
-      const row=document.createElement('div');row.className='fut';row.dataset.i=i;
+    const history=!!editingDate;
+    const visible=[...items.map(f=>({...f,kind:'future'})),...mergeEtfs(etfs).map(f=>({...f,kind:'etf'}))].filter(f=>shouldShowProduct(f.kind==='etf'?'etf':'usFuture',etfSymbol(f),f,history));
+    let etfHeading=false;
+    visible.forEach((f,i)=>{
+      const isEtf=f.kind==='etf';
+      if(isEtf&&!etfHeading){
+        etfHeading=true;
+        const heading=document.createElement('div');heading.className='note';heading.textContent='槓桿 ETF';wrap.appendChild(heading);
+      }
+      const row=document.createElement('div');row.className='fut';row.dataset.i=i;row.dataset.kind=f.kind;
       const symbol=String(f.symbol||'').toUpperCase();
       const def=usDefs().find(x=>x.code===symbol);
-      const name=def?.name&&def.name!==symbol?def.name+' ('+symbol+')':symbol;
+      let name=isEtf?symbol:US_ETFS.includes(symbol)?symbol+'（舊自訂）':def?.name&&def.name!==symbol?def.name+' ('+symbol+')':symbol;
+      if(!productEnabled(isEtf?'etf':'usFuture',symbol))name+='（已停用）';
       // Loaded records retain their exact stored multiplier; settings apply to new drafts.
-      const mult=num(f.mult)||def?.mult||1;
+      const mult=isEtf?ETF_MULT:num(f.mult)||def?.mult||1;
       row.innerHTML=`<input type="hidden" data-us="symbol" value="${esc(symbol)}"><input type="hidden" data-us="mult" value="${esc(mult)}">
       <label><span class="futLabel" title="${esc(name)}">${esc(name)}</span><input data-us="price" type="number" inputmode="decimal" step="0.01" value="${esc(f.price??'')}" placeholder="價格／點位" aria-label="${esc(symbol)} 價格"></label>
-      <label><span class="futLabel">口數</span><input data-us="qty" type="number" inputmode="numeric" step="1" value="${esc(f.qty??0)}" aria-label="${esc(symbol)} 口數"></label>
-      <div class="futMultiplier small muted">× US$${mult.toLocaleString()}/點</div><span class="autoHint futHint" data-auto-hint="us"></span>`;
+      <label><span class="futLabel">${isEtf?"股數":"口數"}</span><input data-us="qty" type="number" inputmode="${isEtf?"decimal":"numeric"}" step="${isEtf?"any":"1"}" ${isEtf?'min="0"':''} value="${esc(f.qty??0)}" aria-label="${esc(symbol)} ${isEtf?"股數":"口數"}"></label>
+      <div class="futMultiplier small muted">${isEtf?"× "+ETF_MULT+" 倍":"× US$"+mult.toLocaleString()+"/點"}</div><span class="autoHint futHint" data-auto-hint="us"></span>`;
+      row.querySelector('[data-us="price"]').addEventListener('input',()=>autoHint(row.querySelector('[data-auto-hint="us"]'),'手動輸入','warn'));
       wrap.appendChild(row);
     });
+    if(!visible.length)wrap.innerHTML='<div class="note">沒有啟用的海外商品，請至設定啟用。</div>';
     syncPrivacyMasks();
   }
+  function collectUsEtfs(){
+    return $$('#usFutures .fut[data-kind="etf"]').map(r=>({
+      symbol:r.querySelector('[data-us="symbol"]').value,
+      qty:num(r.querySelector('[data-us="qty"]').value),
+      price:num(r.querySelector('[data-us="price"]').value)
+    }));
+  }
   function collectUsFut(){
-    return $$('#usFutures .fut').map(r=>({
+    return $$('#usFutures .fut[data-kind="future"]').map(r=>({
       symbol:r.querySelector('[data-us="symbol"]').value.trim().toUpperCase(),
       qty:num(r.querySelector('[data-us="qty"]').value),
       price:num(r.querySelector('[data-us="price"]').value),
@@ -728,6 +832,11 @@
     })).filter(x=>x.symbol||x.qty||x.price);
   }
 
+  function mergeSavedProducts(original,visible){
+    const result=new Map((original||[]).map(f=>[etfSymbol(f),{...f}]));
+    visible.forEach(f=>result.set(etfSymbol(f),f));
+    return [...result.values()];
+  }
   function collectForm(){
     const fx=num($('#inFx').value);
     const old=state.records.find(r=>r.date===(editingDate||$('#inDate').value));
@@ -735,14 +844,17 @@
     $$('[data-acct]').forEach(i=>values[i.dataset.acct]=num(i.value));
     const brokerStockValues=old?{...(old.brokerStockValues||{})}:{};
     $$('[data-broker-stock]').forEach(i=>brokerStockValues[i.dataset.brokerStock]=num(i.value));
-    const twFutures={};
-    twCodes().forEach(c=>twFutures[c]={qty:num($(`[data-twqty="${c}"]`).value),price:num($(`[data-twprice="${c}"]`).value),mult:old?(num(old.twFutures?.[c]?.mult)||twMult(c)):twMult(c)});
+    const twFutures=old?cloneObj(old.twFutures||{}):{};
+    twCodes().forEach(c=>{
+      const q=$(`[data-twqty="${c}"]`),p=$(`[data-twprice="${c}"]`);
+      if(q&&p)twFutures[c]={qty:num(q.value),price:num(p.value),mult:old?(num(old.twFutures?.[c]?.mult)||twMult(c)):twMult(c)};
+    });
     return {
       date:$('#inDate').value,fx,values,
       leveragedEtfSupplement:num($('#inLeveragedEtfSupplement').value),brokerStockValues,
       deposit:num($('#inDeposit').value),withdraw:num($('#inWithdraw').value),
       depositUsd:num($('#inDepositUsd').value),withdrawUsd:num($('#inWithdrawUsd').value),
-      twFutures,usFutures:collectUsFut(),sp:num($('#inSp').value),tw:num($('#inTw').value)
+      twFutures,usFutures:mergeSavedProducts(old?.usFutures,collectUsFut()),usEtfs:mergeSavedProducts(old?.usEtfs,collectUsEtfs()),sp:num($('#inSp').value),tw:num($('#inTw').value)
     };
   }
   function loadForm(date){
@@ -761,8 +873,8 @@
       i.value=(r.values&&r.values[i.dataset.acct])??'';
       const hint=i.closest('label')?.querySelector('.carryHint');if(hint)hint.textContent='';
     });
-    twCodes().forEach(c=>{const f=(r.twFutures||{})[c]||{};$(`[data-twqty="${c}"]`).value=f.qty||0;$(`[data-twprice="${c}"]`).value=f.price||0;const m=$(`[data-twmult="${c}"]`);if(m)m.textContent="× NT$"+(num(f.mult)||twMult(c)).toLocaleString()+"/點"});
-    renderUsFutures(mergeUs(r.usFutures||[]));
+    twCodes().forEach(c=>{const f=(r.twFutures||{})[c]||{};const q=$(`[data-twqty="${c}"]`),p=$(`[data-twprice="${c}"]`);if(q)q.value=f.qty||0;if(p)p.value=f.price||0;const m=$(`[data-twmult="${c}"]`);if(m)m.textContent="× NT$"+(num(f.mult)||twMult(c)).toLocaleString()+"/點"});
+    renderUsFutures(mergeUs(r.usFutures||[]),mergeEtfs(r.usEtfs));updateEntryMode();
   }
   function clearForm(){
     const keepDate=$('#inDate').value||today();
@@ -770,7 +882,7 @@
     draftRecord={
       date:keepDate,fx:'',values:{},leveragedEtfSupplement:0,brokerStockValues:{},deposit:0,withdraw:0,depositUsd:0,withdrawUsd:0,
       twFutures:emptyTw(),
-      usFutures:emptyUs(),sp:'',tw:'',carriedFrom:null
+      usFutures:emptyUs(),usEtfs:emptyEtfs(),sp:'',tw:'',carriedFrom:null
     };
     renderInput();
   }
@@ -862,6 +974,10 @@
     if(futures.some(f=>f.qty!==0&&(f.price<=0||f.mult<=0))){toast('有持倉的期貨需輸入有效價格及乘數');return}
     if(r.usFutures.some(f=>!f.symbol&&f.qty)){toast('請輸入海外期貨商品代號');return}
 
+    if(invalidEtfs(r)){toast('ETF 股數不得為負；有持股時請輸入有效價格');return}
+    if(duplicateEtfs(r)){toast('同一 ETF 不可同時填寫舊自訂期貨與新 ETF 股數');return}
+    const prior=state.records.find(x=>x.date===(editingDate||r.date))||getPreviousRecord(r.date);
+    if(hasEtfHoldings(r)&&!hasEtfHoldings(prior)&&!confirm('請確認綜合券商股票金額已排除新登錄的 TQQQ／UPRO／SOXL 曝險，且帳戶淨值仍含其市值。是否儲存？'))return;
     const existingIdx=state.records.findIndex(x=>x.date===r.date);
 
     if(editingDate){
@@ -898,6 +1014,9 @@
     let us=0;(r.usFutures||[]).forEach(f=>us+=Math.abs(num(f.qty)*num(f.price)*num(f.mult))*r.fx);
     return tw+us;
   }
+  function usEtfExposureTwd(r){
+    return mergeEtfs(r.usEtfs).reduce((sum,f)=>sum+Math.max(0,num(f.qty))*Math.max(0,num(f.price))*ETF_MULT*num(r.fx),0);
+  }
   function accountValueTwd(r,a){
     const v=num((r.values||{})[a.id]);
     return a.currency==='USD'?v*num(r.fx):v;
@@ -920,7 +1039,7 @@
     let prevAsset=null,prevNav=100,cumFlow=0,initial=0;
     state.records.sort((a,b)=>a.date.localeCompare(b.date));
     state.records.forEach((r,i)=>{
-      r.asset=totalAsset(r);r.futExposure=futuresExposureTwd(r);
+      r.asset=totalAsset(r);r.futExposure=futuresExposureTwd(r);r.usEtfExposure=usEtfExposureTwd(r);
       r.autoSpotExposure=autoSpotExposureTwd(r);
       r.leveragedEtfSupplement=num(r.leveragedEtfSupplement);
       r.overseasBrokerStockExposure=overseasBrokerStockTwd(r);
@@ -928,6 +1047,7 @@
         r.autoSpotExposure+
         r.leveragedEtfSupplement+
         r.overseasBrokerStockExposure+
+        r.usEtfExposure+
         r.futExposure
       )/r.asset:0;
       r.netFlowTwd=num(r.deposit)-num(r.withdraw);
@@ -1005,10 +1125,10 @@
     document.documentElement.classList.toggle('privacy',hidden);
     b.innerHTML=icon(hidden?'eyeoff':'eye'); b.classList.toggle('active',hidden);b.setAttribute('aria-pressed',String(hidden));b.setAttribute('aria-label',hidden?'顯示金額':'隱藏金額');
     $('#privacySetting').setAttribute('aria-checked',String(hidden));
-    syncPrivacyMasks();
+    syncPrivacyMasks();updateHistoryEditTools();
   }
   function toggleAmountPrivacy(){
-    state.settings.hideAmounts=!state.settings.hideAmounts;save();updatePrivacyButtons();renderHome();renderRecords();
+    historyProfitOverride=false;state.settings.hideAmounts=!state.settings.hideAmounts;save();updatePrivacyButtons();renderHome();renderRecords();
     toast(isAmountHidden()?'已隱藏金額':'已顯示金額');
   }
   function applyTheme(){
@@ -1043,9 +1163,18 @@
   const heroMetricsObserver=new ResizeObserver(fitHeroMetrics);
   heroMetricsObserver.observe($('#page-home .metricStrip'));
   if(document.fonts?.ready)document.fonts.ready.then(fitHeroMetrics);
+  // Use the displayed two-decimal multiple so the colour agrees with its label.
+  function acceleratorLevel(v){
+    if(!Number.isFinite(v))return 'normal';
+    const shown=Number(v.toFixed(2));
+    return shown>=3.5?'critical':shown>=2.5?'purple':shown>=1.5?'yellow':'normal';
+  }
+  function updateAcceleratorLevel(v){
+    $('#acceleratorTop').dataset.exposureLevel=acceleratorLevel(v);
+  }
   function renderHome(){
     recalc();const s=calcStats();
-    if(!s.last){drawGauge(null);['trendPrimaryValue','trendPrimaryReturn','spotLev','spotExposure','totalExposureRatio','homeBMine','homeBSp','homeBTw','homeAsset','homeReturn','statRunup','statReturn','statCagr','statMdd','statProfit','futExposure','futLev','acceleratorValue','chartDate','chartV1','chartV2','chartDailyProfit'].forEach(id=>$('#'+id).textContent='—');$('#trendPrimaryLabel').textContent=homeMode==='nav'?'NAV':'總資產';$('#trendPrimaryReturn').classList.toggle('hidden',homeMode!=='nav');$('#acceleratorDate').textContent='尚無資料';['homeBMine','homeBSp','homeBTw'].forEach(id=>$('#'+id+'Spark').innerHTML='');$('#exposureBar').style.width='0%';$('#exposureDateHint').textContent='';$('#acceleratorDetail').textContent='1倍現股 + 2倍ETF補充 + 綜合券商股票 + 期貨曝險 ÷ 總資產';updatePrivacyButtons();fitHeroMetrics();drawHome();return}
+    if(!s.last){updateAcceleratorLevel(null);drawGauge(null);['trendPrimaryValue','trendPrimaryReturn','spotLev','spotExposure','totalExposureRatio','homeBMine','homeBSp','homeBTw','homeAsset','homeReturn','statRunup','statReturn','statCagr','statMdd','statProfit','futExposure','futLev','acceleratorValue','chartDate','chartV1','chartV2','chartDailyProfit'].forEach(id=>$('#'+id).textContent='—');$('#trendPrimaryLabel').textContent=homeMode==='nav'?'NAV':'總資產';$('#trendPrimaryReturn').classList.toggle('hidden',homeMode!=='nav');$('#acceleratorDate').textContent='尚無資料';['homeBMine','homeBSp','homeBTw'].forEach(id=>$('#'+id+'Spark').innerHTML='');$('#exposureBar').style.width='0%';$('#exposureDateHint').textContent='';$('#acceleratorDetail').textContent='1倍現股 + 2倍ETF補充 + 綜合券商股票 + 期貨曝險 ÷ 總資產';updatePrivacyButtons();fitHeroMetrics();drawHome();return}
     if(currentPage==='home')$('#todayLabel').textContent='更新日期：'+s.last.date.replaceAll('-','/');
     $('#homeAsset').textContent=displayMoney(s.last.asset).replace('NT$ ','NT$');
     $('#homeReturn').textContent=fmtPct(s.cum*100);setClass($('#homeReturn'),s.cum);
@@ -1066,8 +1195,9 @@
     $('#acceleratorDate').textContent=r.date;
     const exposureHint=$('#exposureDateHint');if(exposureHint)exposureHint.textContent=r.date;
     $('#acceleratorValue').innerHTML=(Number.isFinite(r.positionAccelerator)?r.positionAccelerator:0).toFixed(2)+'<span class="x">x</span>';
+    updateAcceleratorLevel(r.positionAccelerator);
     drawGauge(r.positionAccelerator);
-    const spot=r.autoSpotExposure+r.leveragedEtfSupplement+r.overseasBrokerStockExposure;
+    const spot=r.autoSpotExposure+r.leveragedEtfSupplement+r.overseasBrokerStockExposure+r.usEtfExposure;
     $('#spotExposure').textContent=displayMoney(spot);$('#spotLev').textContent=r.asset>0?(spot/r.asset*100).toFixed(1)+'%':'—';
     $('#totalExposureRatio').textContent=r.asset>0?(r.positionAccelerator*100).toFixed(1)+'%':'—';
     $('#exposureBar').style.width=Math.max(0,Math.min(100,r.positionAccelerator/3*100))+'%';
@@ -1076,8 +1206,8 @@
     $('#futExposure').textContent=displayMoney(r.futExposure||0);
     $('#futLev').textContent=r.asset?((r.futExposure||0)/r.asset*100).toFixed(1)+'%':'—';
     $('#acceleratorDetail').textContent=isAmountHidden()
-      ? '1倍現股 ***** + ETF補充 ***** + 綜合券商股票 ***** + 期貨 ***** ÷ 總資產 *****'
-      : '1倍現股 '+fmtMoney(r.autoSpotExposure||0)+' + ETF補充 '+fmtMoney(r.leveragedEtfSupplement||0)+' + 綜合券商股票 '+fmtMoney(r.overseasBrokerStockExposure||0)+' + 期貨 '+fmtMoney(r.futExposure||0)+' ÷ 總資產 '+fmtMoney(r.asset||0);
+      ? '1倍現股 ***** + ETF補充 ***** + 綜合券商股票 ***** + 海外ETF ***** + 期貨 ***** ÷ 總資產 *****'
+      : '1倍現股 '+fmtMoney(r.autoSpotExposure||0)+' + ETF補充 '+fmtMoney(r.leveragedEtfSupplement||0)+' + 綜合券商股票 '+fmtMoney(r.overseasBrokerStockExposure||0)+' + 海外ETF '+fmtMoney(r.usEtfExposure||0)+' + 期貨 '+fmtMoney(r.futExposure||0)+' ÷ 總資產 '+fmtMoney(r.asset||0);
     const primaryReturn=$('#trendPrimaryReturn');
     $('#trendPrimaryLabel').textContent=homeMode==='nav'?'NAV':'總資產';
     $('#trendPrimaryValue').textContent=homeMode==='nav'?r.nav.toFixed(2):displayMoney(r.asset);
@@ -1212,21 +1342,57 @@
   });
   $$('#histRanges button').forEach(b=>b.addEventListener('click',()=>{histRange=b.dataset.range;renderRecords()}));
   ['histStart','histEnd'].forEach(id=>$('#'+id).addEventListener('change',()=>{histRange='custom';$$('#histRanges button').forEach(b=>b.classList.remove('active'));renderRecords()}));
+  function resetHistoryProfitOverride(){
+    if(!historyProfitOverride)return;
+    historyProfitOverride=false;renderRecords();
+  }
+  $('#historyProfitIcon').addEventListener('click',()=>{
+    if(currentPage!=='records'||!isAmountHidden())return;
+    historyProfitOverride=!historyProfitOverride;renderRecords();
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)resetHistoryProfitOverride()});
+  window.addEventListener('pagehide',resetHistoryProfitOverride);
+  $('#historyCoin').innerHTML=coin();
+  $('#historyGauge').innerHTML=miniGauge(1);
+  function updateHistoryEditTools(){
+    const r=editingDate&&state.records.find(x=>x.date===editingDate);
+    $('#historyEditTools').classList.toggle('hidden',!r);
+    $('#historyEditExposure').textContent=r?displayMoney(r.futExposure):'';
+  }
+  $('#deleteEditedRecord').addEventListener('click',()=>{
+    const date=editingDate;
+    if(!date||!state.records.some(r=>r.date===date)||!confirm('確定刪除 '+date+'？'))return;
+    state.records=state.records.filter(r=>r.date!==date);
+    recalc();save();editingDate=null;draftRecord=null;homeIndex=null;benchIndex=null;
+    updateHistoryEditTools();page('records');toast('已刪除');
+  });
   function renderRecords(){
-    recalc();const body=$('#recordsBody'),cards=$('#recordCards');body.innerHTML='';cards.innerHTML='';
+    recalc();const body=$('#recordsBody');body.innerHTML='';
     if(histRange!=='custom')updateRange('hist',histRange);
     const from=$('#histStart').value,to=$('#histEnd').value;
-    const rs=[...state.records].reverse().filter(r=>(!from||r.date>=from)&&(!to||r.date<=to));$('#histCount').textContent='共 '+rs.length+' 筆紀錄';
-    if(!rs.length){cards.innerHTML='<div class="card empty">此區間沒有紀錄</div>';body.innerHTML='<tr><td colspan="6" class="empty">此區間沒有紀錄</td></tr>'}
+    const rs=[...state.records].reverse().filter(r=>(!from||r.date>=from)&&(!to||r.date<=to));
+    $('#histCount').textContent='共 '+rs.length+' 筆紀錄';
+    const hidden=isAmountHidden(),reveal=hidden&&currentPage==='records'&&historyProfitOverride;
+    $('#historyProfitIcon').setAttribute('aria-pressed',String(reveal));
+    if(!rs.length){body.innerHTML='<tr><td colspan="5" class="empty">此區間沒有紀錄</td></tr>';return}
+    let year='';
     rs.forEach(r=>{
-      const amount=isAmountHidden()?'*****':'$'+Math.round(r.asset).toLocaleString('zh-TW'),p=r.dailyProfit==null?'—':isAmountHidden()?'*****':(r.dailyProfit>=0?'+':'−')+Math.abs(Math.round(r.dailyProfit)).toLocaleString('zh-TW'),cls=r.dailyProfit>0?'pos':r.dailyProfit<0?'neg':'',v=(r.positionAccelerator||0).toFixed(2),date=esc(r.date),day='日一二三四五六'[new Date(r.date+'T12:00:00Z').getUTCDay()];
-      const tr=document.createElement('tr');tr.innerHTML='<td>'+date.replaceAll('-','/')+'</td><td class="'+cls+'">'+p+'</td><td><span class="historyCell">'+coin()+amount+'</span></td><td><span class="historyCell">'+icon('trend')+r.nav.toFixed(2)+'</span></td><td><span class="historyCell">'+miniGauge(r.positionAccelerator||0)+v+'x</span></td><td><button class="pill small" data-edit="'+date+'">編輯</button> <button class="pill small" data-del="'+date+'">刪除</button></td>';body.append(tr);
-      const c=document.createElement('div');c.className='card recordCard';
-      c.innerHTML='<div class="recordHead"><span class="recordDate">'+date.replaceAll('-','/')+'（'+day+'）</span><span class="recordProfit '+cls+'">'+p+'</span><div class="recordActions"><button data-edit="'+date+'" aria-label="編輯 '+date+'">'+icon('edit')+'</button><button data-more="'+date+'" aria-label="更多 '+date+'">'+icon('more')+'</button></div></div><div class="recordValues"><div class="moneyMetric" title="總資產">'+coin()+'<strong>'+amount+'</strong></div><div title="NAV">'+icon('trend')+'<strong>'+r.nav.toFixed(2)+'</strong></div><div title="倉位加速計">'+miniGauge(r.positionAccelerator||0)+'<strong>'+v+'x</strong></div></div><div class="recordMore hidden"><div class="settingRow">期貨名目曝險 <b>'+displayMoney(r.futExposure)+'</b></div><button class="pill small" data-edit="'+date+'">查看／修改明細</button><button class="pill small" data-del="'+date+'">刪除紀錄</button></div>';cards.append(c);
+      const y=r.date.slice(0,4);
+      if(y!==year){
+        year=y;const group=document.createElement('tr');group.className='historyYear';
+        group.innerHTML='<th colspan="5">'+esc(year)+' 年</th>';body.append(group);
+      }
+      const amount=hidden?'*****':Math.round(r.asset).toLocaleString('zh-TW');
+      const p=r.dailyProfit==null?'—':hidden&&!reveal?'*****':(r.dailyProfit>=0?'+':'−')+Math.abs(Math.round(r.dailyProfit)).toLocaleString('zh-TW');
+      const cls=r.dailyProfit>0?'pos':r.dailyProfit<0?'neg':'';
+      const tr=document.createElement('tr');tr.className='historyRow';tr.tabIndex=0;
+      tr.setAttribute('aria-label','編輯 '+r.date.replaceAll('-','/'));
+      tr.innerHTML='<td>'+esc(r.date.slice(5).replace('-','/'))+'</td><td>'+amount+'</td><td class="'+cls+'">'+p+'</td><td>'+r.nav.toFixed(2)+'</td><td>'+(r.positionAccelerator||0).toFixed(2)+'x</td>';
+      const edit=()=>{draftRecord=null;editingDate=r.date;page('input');updateEntryMode()};
+      tr.addEventListener('click',edit);
+      tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();edit()}});
+      body.append(tr);
     });
-    $$('[data-more]').forEach(b=>b.addEventListener('click',()=>b.closest('.recordCard').querySelector('.recordMore').classList.toggle('hidden')));
-    $$('[data-edit]').forEach(b=>b.addEventListener('click',()=>{draftRecord=null;editingDate=b.dataset.edit;page('input');updateEntryMode()}));
-    $$('[data-del]').forEach(b=>b.addEventListener('click',()=>{if(confirm('確定刪除 '+b.dataset.del+'？')){state.records=state.records.filter(r=>r.date!==b.dataset.del);recalc();save();homeIndex=null;benchIndex=null;renderRecords();toast('已刪除')}}));
   }
 
   // Match the existing Daily Entry routing. Never infer from a renamed account.
@@ -1276,12 +1442,24 @@
       defs.forEach(f=>{
         const row=document.createElement('div');row.className='futureSetting managedFuture';
         const fixed=group==='usFuture'&&DEFAULT_US.some(x=>x.code===f.code);
-        row.innerHTML='<label>商品代號<input value="'+esc(f.code)+'" readonly></label><label>名稱<input value="'+esc(f.name)+'"></label><label>乘數<input type="number" min="0.000001" step="any" value="'+esc(f.mult)+'" '+(fixed?'readonly':'')+'></label>';
+        row.innerHTML='<label>商品代號<input value="'+esc(f.code)+'" readonly></label><label>名稱<input value="'+esc(f.name)+'"></label><label>乘數<input type="number" min="0.000001" step="any" value="'+esc(f.mult)+'" '+(fixed?'readonly':'')+'></label><div class="managedFutureFoot"><label class="managedEnabled"><input type="checkbox" data-future-enabled '+(productEnabled(group,f.code)?'checked':'')+'>啟用</label></div>';
         const ins=row.querySelectorAll('input');
         ins[1].addEventListener('change',()=>{f.name=ins[1].value.trim()||f.name;ins[1].value=f.name;save();draftRecord=null});
         ins[2].addEventListener('change',()=>{if(fixed){ins[2].value=f.mult;return}const m=Number(ins[2].value);if(Number.isFinite(m)&&m>0){f.mult=m;save();draftRecord=null;toast('乘數已儲存')}else ins[2].value=f.mult});
+        const checkbox=row.querySelector('[data-future-enabled]');
+        checkbox.addEventListener('change',()=>{if(!setProductEnabled(group,f.code,checkbox.checked))checkbox.checked=productEnabled(group,f.code)});
         wrap.append(row);
       });
+      if(group==='usFuture'){
+        const heading=document.createElement('div');heading.className='note';heading.textContent='槓桿 ETF';wrap.append(heading);
+        US_ETFS.forEach(code=>{
+          const row=document.createElement('div');row.className='futureSetting managedFuture';
+          row.innerHTML='<label>商品代號<input value="'+esc(code)+'" readonly></label><label>名稱<input value="'+esc(code)+'" readonly></label><label>倍數<input value="'+ETF_MULT+'" readonly></label><div class="managedFutureFoot"><label class="managedEnabled"><input type="checkbox" data-future-enabled '+(productEnabled('etf',code)?'checked':'')+'>啟用</label></div>';
+          const checkbox=row.querySelector('[data-future-enabled]');
+          checkbox.addEventListener('change',()=>{if(!setProductEnabled('etf',code,checkbox.checked))checkbox.checked=productEnabled('etf',code)});
+          wrap.append(row);
+        });
+      }
     });
   }
   function addManagedAccount(group,name,currency,kind){
@@ -1295,9 +1473,10 @@
     const defs=group==='twFuture'?twDefs():group==='usFuture'?usDefs():null;
     const c=String(code||'').trim().toUpperCase(),m=Number(mult);
     if(!defs||!/^[A-Z0-9_]{1,20}$/.test(c))return '商品代號格式不正確';
+    if(group==='usFuture'&&US_ETFS.includes(c))return '此 ETF 已內建於每日記錄，不需新增期貨商品';
     if(defs.some(f=>String(f.code).toUpperCase()===c))return '商品已存在';
     if(!Number.isFinite(m)||m<=0)return '乘數需大於 0';
-    defs.push({code:c,name:String(name||'').trim()||c,mult:m});return '';
+    defs.push({code:c,name:String(name||'').trim()||c,mult:m,enabled:true});return '';
   }
   $$('[data-management-form]').forEach(form=>{
     const group=form.dataset.managementForm;
@@ -1368,11 +1547,12 @@
     uniqueUsSymbols().forEach(s=>{
       cols.push(['usfut:'+s+':qty','usfut:'+s+':qty'],['usfut:'+s+':price','usfut:'+s+':price'],['usfut:'+s+':mult','usfut:'+s+':mult']);
     });
+    US_ETFS.forEach(s=>['qty','price'].forEach(k=>cols.push(['usetf:'+s+':'+k,'usetf:'+s+':'+k])));
     cols.push(
       ['sp','sp500'],['tw','taiwan_index'],
       ['asset','calc_total_asset_twd'],['nav','calc_nav'],['daily','calc_daily_return_pct'],['dailyProfit','calc_daily_profit_twd'],
       ['invested','calc_invested_twd'],['profit','calc_profit_twd'],
-      ['autoSpotExposure','calc_1x_spot_exposure_twd'],['overseasBrokerStockExposure','calc_overseas_broker_stock_twd'],['futExposure','calc_futures_exposure_twd'],['futLev','calc_futures_leverage'],['positionAccelerator','calc_position_accelerator']
+      ['autoSpotExposure','calc_1x_spot_exposure_twd'],['overseasBrokerStockExposure','calc_overseas_broker_stock_twd'],['usEtfExposure','calc_us_etf_exposure_twd'],['futExposure','calc_futures_exposure_twd'],['futLev','calc_futures_leverage'],['positionAccelerator','calc_position_accelerator']
     );
     return cols;
   }
@@ -1402,6 +1582,12 @@
       const f=(r.usFutures||[]).find(x=>(x.symbol||'').toUpperCase()===sym);
       return f?(f[field]??''):'';
     }
+    if(key.startsWith('usetf:')){
+      const [,sym,field]=key.split(':');
+      const f=(r.usEtfs||[]).find(x=>etfSymbol(x)===sym);
+      return f?(f[field]??''):'';
+    }
+    if(key==='usEtfExposure')return r.usEtfExposure??0;
     if(key==='sp')return r.sp||'';
     if(key==='tw')return r.tw||'';
     if(key==='asset')return r.asset??'';
@@ -1428,9 +1614,9 @@
 
   function exportSummaryCsv(){
     recalc();
-    const head=['date','total_asset_twd','nav','daily_return_pct','daily_profit_twd','spot_1x_exposure_twd','leveraged_etf_supplement_twd','overseas_broker_stock_twd','deposit_twd','withdraw_twd','deposit_usd','withdraw_usd','net_flow_twd_equiv','invested_twd','profit_twd','futures_exposure_twd','futures_leverage','position_accelerator','usd_twd','sp500','taiwan_index'];
+    const head=['date','total_asset_twd','nav','daily_return_pct','daily_profit_twd','spot_1x_exposure_twd','leveraged_etf_supplement_twd','overseas_broker_stock_twd','us_etf_exposure_twd','deposit_twd','withdraw_twd','deposit_usd','withdraw_usd','net_flow_twd_equiv','invested_twd','profit_twd','futures_exposure_twd','futures_leverage','position_accelerator','usd_twd','sp500','taiwan_index'];
     const rows=state.records.map(r=>[
-      r.date,r.asset,r.nav,r.daily*100,r.dailyProfit??'',r.autoSpotExposure||0,r.leveragedEtfSupplement||0,r.overseasBrokerStockExposure||0,r.deposit||0,r.withdraw||0,r.depositUsd||0,r.withdrawUsd||0,
+      r.date,r.asset,r.nav,r.daily*100,r.dailyProfit??'',r.autoSpotExposure||0,r.leveragedEtfSupplement||0,r.overseasBrokerStockExposure||0,r.usEtfExposure||0,r.deposit||0,r.withdraw||0,r.depositUsd||0,r.withdrawUsd||0,
       r.netFlow||0,r.invested,r.profit,r.futExposure,r.asset?r.futExposure/r.asset:0,r.positionAccelerator||0,r.fx,r.sp,r.tw
     ].map(csvEscape).join(','));
     download('investment-nav-summary.csv','\ufeff'+[head.join(','),...rows].join('\n'),'text/csv;charset=utf-8');
@@ -1442,7 +1628,7 @@
     const o={
       date:r.date||'',fx:num(r.fx),values:{},leveragedEtfSupplement:num(r.leveragedEtfSupplement),brokerStockValues:{},
       deposit:num(r.deposit),withdraw:num(r.withdraw),depositUsd:num(r.depositUsd),withdrawUsd:num(r.withdrawUsd),
-      twFutures:{},usFutures:[],sp:num(r.sp),tw:num(r.tw)
+      twFutures:{},usFutures:[],usEtfs:mergeEtfs(r.usEtfs).map(f=>({symbol:f.symbol,qty:num(f.qty),price:num(f.price)})),sp:num(r.sp),tw:num(r.tw)
     };
     state.accounts.forEach(a=>o.values[a.id]=num((r.values||{})[a.id]));
     state.accounts.filter(a=>a.type==='overseas').forEach(a=>{
@@ -1572,6 +1758,15 @@
         fm.set(s,f);
       });
       r.usFutures=[...fm.values()].filter(f=>f.symbol);
+      if(US_ETFS.some(s=>['qty','price'].some(k=>cell(row,'usetf:'+s+':'+k)!==''))){
+        r.usEtfs=mergeEtfs(r.usEtfs).map(f=>({
+          symbol:f.symbol,
+          qty:ncell(row,'usetf:'+f.symbol+':qty',num(f.qty)),
+          price:ncell(row,'usetf:'+f.symbol+':price',num(f.price))
+        }));
+      }
+      if(invalidEtfs(r)||duplicateEtfs(r)){errors.push(date+' 的 ETF 股數／價格無效或與舊自訂商品重複，略過該列。');continue}
+      if(hasEtfHoldings(r)&&!warnings.includes('ETF：請確認綜合券商股票金額已排除另行登錄的 ETF。'))warnings.push('ETF：請確認綜合券商股票金額已排除另行登錄的 ETF。');
 
       if(idx.has('sp500'))r.sp=ncell(row,'sp500',r.sp||0);
       if(idx.has('taiwan_index'))r.tw=ncell(row,'taiwan_index',r.tw||0);
@@ -1614,19 +1809,54 @@
   function download(name,text,type){
     const blob=new Blob([text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)
   }
+  // Only this PWA's persisted state and import snapshot are removed.
+  // A fresh document restores the built-in defaults and discards unsaved forms,
+  // pending import previews, runtime privacy overrides and chart selections.
+  function clearAllAppData(){
+    if(resetInProgress)return;
+    resetInProgress=true;
+    try{
+      localStorage.removeItem(KEY+'_preimport_backup');
+      localStorage.removeItem(KEY);
+    }catch(err){
+      resetInProgress=false;
+      alert('無法完整清除本機資料，請確認瀏覽器儲存權限後重試。');
+      return;
+    }
+    window.location.reload();
+  }
+  $('#resetData').addEventListener('click',()=>{
+    const d=$('#resetDataDialog');
+    if(typeof d.showModal==='function'){
+      if(!d.open)d.showModal();
+    }else if(confirm('確定要重置所有資料？此操作無法復原，建議先匯出 JSON 備份。')){
+      clearAllAppData();
+    }
+  });
+  $('#cancelResetData').addEventListener('click',()=>$('#resetDataDialog').close());
+  $('#confirmResetData').addEventListener('click',clearAllAppData);
+  // Reload another open instance on the same origin after its data is reset.
+  window.addEventListener('storage',e=>{
+    if(e.storageArea===localStorage&&e.key===KEY&&e.newValue===null){
+      resetInProgress=true;
+      window.location.reload();
+    }
+  });
+
   $('#exportJson').addEventListener('click',()=>download('investment-nav-backup.json',JSON.stringify(state,null,2),'application/json'));
   $('#exportFullCsv').addEventListener('click',exportFullCsv);
   $('#exportSummaryCsv').addEventListener('click',exportSummaryCsv);
 
   $('#importCsv').addEventListener('change',async e=>{
     const f=e.target.files[0]; if(!f)return;
-    try{showCsvPreview(f.name,parseFullCsvToRecords(await f.text()))}
+    try{const raw=await f.text();if(resetInProgress)return;showCsvPreview(f.name,parseFullCsvToRecords(raw))}
     catch(err){hideCsvPreview();alert('CSV 無法讀取：'+(err.message||'格式錯誤'))}
   });
 
   $('#cancelCsvImport').addEventListener('click',hideCsvPreview);
 
   $('#confirmCsvImport').addEventListener('click',()=>{
+    if(resetInProgress)return;
     if(!pendingCsvImport){toast('請先選擇 CSV');return}
     const mode=(document.querySelector('input[name="csvMode"]:checked')||{}).value||'both';
 
@@ -1655,7 +1885,7 @@
   });
 
   $('#importJson').addEventListener('change',async e=>{
-    const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!Array.isArray(obj.accounts)||!Array.isArray(obj.records)||!obj.accounts.every(a=>a&&typeof a.id==='string'&&typeof a.name==='string')||!obj.records.every(r=>r&&typeof r.date==='string'&&r.values&&typeof r.values==='object'))throw new Error();if(!confirm('匯入 JSON 將取代目前所有紀錄，是否繼續？')){e.target.value='';return}localStorage.setItem(KEY+'_preimport_backup',JSON.stringify(state));state=obj;migrateState();recalc();save();draftRecord=null;homeIndex=null;benchIndex=null;editingDate=null;renderSettings();renderInput();toast('JSON 已匯入')}catch(err){alert('JSON 格式不正確')}e.target.value=''
+    const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(resetInProgress)return;if(!Array.isArray(obj.accounts)||!Array.isArray(obj.records)||!obj.accounts.every(a=>a&&typeof a.id==='string'&&typeof a.name==='string')||!obj.records.every(r=>r&&typeof r.date==='string'&&r.values&&typeof r.values==='object'))throw new Error();if(obj.records.some(r=>invalidEtfs(r)||duplicateEtfs(r)))throw new Error('Invalid ETF records');if(!confirm('匯入 JSON 將取代目前所有紀錄，是否繼續？')){e.target.value='';return}localStorage.setItem(KEY+'_preimport_backup',JSON.stringify(state));state=obj;migrateState();recalc();save();draftRecord=null;homeIndex=null;benchIndex=null;editingDate=null;renderSettings();renderInput();toast('JSON 已匯入')}catch(err){alert('JSON 格式不正確')}e.target.value=''
   });
 
   if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
