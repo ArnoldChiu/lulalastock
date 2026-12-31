@@ -384,3 +384,93 @@ body[data-page] .app{padding-top:calc(16px + env(safe-area-inset-top,0px))}
 #page-settings .managedFutureFoot{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start;min-width:0}
 #page-settings .managedFutureFoot .managedEnabled{display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap}
 #page-settings .managedFutureFoot .managedEnabled input{width:16px;min-width:16px;min-height:0;height:16px;margin:0;padding:0}
+
+/* V2.51 — approved trend-only typography, responsive from 390px mobile baseline. */
+#page-home .trendCard .seg button{font-size:clamp(12.3px,3.36cqw,19px)}
+#page-home .trendCard .trendReadout>span:first-child{font-size:clamp(13.5px,3.69cqw,22px)}
+#page-home .trendCard #homeInfoGrid .label{font-size:clamp(9.2px,2.52cqw,14px)}
+#page-home .trendCard #homeInfoGrid b{font-size:clamp(12.3px,3.35cqw,17px);overflow-wrap:anywhere}
+#page-home .trendCard #homeInfoGrid .infoItem{min-width:0}
+#page-home .trendCard .cardHeading h2{flex-wrap:wrap;min-width:0;column-gap:5px;row-gap:2px}
+#page-home .trendCard .seg{flex:none}
+#page-home .periodTag{font-size:clamp(9px,2.55cqw,14px);font-weight:500;line-height:1.25;color:var(--home-muted);border:1px solid var(--home-border);border-radius:7px;padding:2px 4px;white-space:nowrap}
+#page-home .performanceCard{padding-block:clamp(6px,1.9cqw,13px)}
+#page-home .performanceSummary{min-height:35px;padding:0;gap:7px;cursor:pointer}
+#page-home .performanceSummary .icon{color:var(--home-accent);width:clamp(19px,4.5cqw,30px);height:clamp(19px,4.5cqw,30px)}
+#page-home .performanceTitle{font-size:clamp(16px,4.05cqw,27px);font-weight:700;white-space:nowrap}
+#page-home .performanceSummaryLabel{margin-left:auto;font-size:clamp(12px,3.15cqw,19px);font-weight:500;color:var(--home-muted);text-align:right;white-space:nowrap}
+#page-home .performanceSummary:after{margin-left:1px;color:var(--home-muted);font-size:21px}
+#page-home .performanceBody{border-top:1px solid var(--home-border);margin-top:5px;padding-top:2px}
+#page-home #performanceModes{margin-top:9px;gap:4px}
+#page-home #performanceModes button{font-size:clamp(12px,3.2cqw,17px);min-height:36px;padding:6px 3px}
+#page-home .performanceSelects{display:flex;gap:7px;margin-top:8px}
+#page-home .performanceSelects select{flex:1;min-width:0;text-align:center;margin:0;font-size:16px;color:var(--home-strong);min-height:39px}
+#page-home .performanceSelects.hidden,#page-home .performanceSelects select.hidden,#page-home #performanceCustom.hidden{display:none!important}
+#page-home #performanceCustom{margin-top:8px}
+#page-home .performanceRangeText,#page-home .performanceBaseText{color:var(--home-muted);text-align:center;font-size:clamp(11px,2.8cqw,15px);line-height:1.5;margin-top:6px;overflow-wrap:anywhere}
+#page-home .performanceBaseText{font-size:clamp(10px,2.6cqw,14px);margin-top:2px}
+#page-benchmark .benchPerformanceLink{display:block;margin:4px 0 0 auto;font-size:12px}
+
+/* V2.52 — mobile futures B layout: minus / editable quantity / plus.
+   The quantity label aligns only with its central input, not the entire control. */
+#page-input .futureQtyStepper{min-width:0}
+#page-input .futureQtyValue{min-width:0;display:flex;flex-direction:column;gap:5px;margin:0;line-height:1.3}
+#page-input .futureQtyButton{display:none}
+@media(max-width:699px){
+  #twFutures .fut.hasQtyStepper,#usFutures .fut.hasQtyStepper{
+    grid-template-columns:minmax(0,1fr) minmax(120px,1.5fr) minmax(0,.85fr);
+    column-gap:5px
+  }
+  #page-input .futureQtyStepper{
+    display:grid;grid-template-columns:clamp(32px,9vw,44px) minmax(0,1fr) clamp(32px,9vw,44px);
+    align-items:end;gap:4px
+  }
+  #page-input .futureQtyValue .futLabel{text-align:center}
+  #page-input .futureQtyValue input:not([type=hidden]){
+    text-align:center;padding-inline:2px;font-variant-numeric:tabular-nums;
+    appearance:textfield;-moz-appearance:textfield
+  }
+  #page-input .futureQtyValue input::-webkit-inner-spin-button,
+  #page-input .futureQtyValue input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  #page-input .futureQtyButton{
+    display:flex;align-items:center;justify-content:center;min-width:0;
+    min-height:44px;height:44px;width:100%;padding:0;margin:0;
+    border:1px solid var(--line);border-radius:10px;background:var(--panel2);
+    color:var(--home-accent,var(--accent));font-size:23px;font-weight:600;
+    line-height:1;touch-action:manipulation;user-select:none
+  }
+  #page-input .futureQtyButton:active:not(:disabled){background:var(--line)}
+  #page-input .futureQtyButton:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  #page-input .futureQtyButton:disabled{opacity:.45;cursor:default}
+  #page-input .hasQtyStepper .futMultiplier{font-size:clamp(9px,2.65vw,12px);overflow-wrap:anywhere}
+  #page-input .hasQtyStepper .futureQtyValue .privacyMask{text-align:center;font-size:clamp(11px,3vw,16px)}
+}
+@media(max-width:350px){
+  #twFutures .fut.hasQtyStepper,#usFutures .fut.hasQtyStepper{grid-template-columns:minmax(0,1fr) minmax(108px,1.5fr) minmax(0,.83fr);column-gap:4px}
+  #page-input .futureQtyStepper{grid-template-columns:30px minmax(0,1fr) 30px;gap:3px}
+  #page-input .hasQtyStepper .futMultiplier{overflow-wrap:anywhere}
+}
+
+/* V2.6 — approved A1 + B1: identical lavender top fill in both themes.
+   The original gauge, date pill, and four-metric strip are unchanged. */
+#page-home .acceleratorTop[data-exposure-level=negative]{
+  background:#B8A1D4;
+  --accelerator-warning-color:#E4FAFF;
+}
+:root[data-theme=light] #page-home .acceleratorTop[data-exposure-level=negative]{
+  background:#B8A1D4;
+  --accelerator-warning-color:#633C91;
+}
+/* Preserve the approved ice-blue/white fills on the mid-tone background;
+   thin dark edges keep them distinguishable in night mode. */
+:root:not([data-theme=light]) #page-home .acceleratorTop[data-exposure-level=negative] .acceleratorValue,
+:root:not([data-theme=light]) #page-home .acceleratorTop[data-exposure-level=negative] .acceleratorValue .x{
+  text-shadow:0 1px 2px #38274F;
+  -webkit-text-stroke:.65px #524169;
+}
+:root:not([data-theme=light]) #page-home .acceleratorTop[data-exposure-level=negative] .acceleratorLabel{
+  text-shadow:0 1px 2px #38274F;
+}
+:root:not([data-theme=light]) #page-home .acceleratorTop[data-exposure-level=negative] .bigGauge svg text{
+  paint-order:stroke fill;stroke:#514267;stroke-width:.8px;stroke-linejoin:round;
+}

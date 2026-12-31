@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="投資淨值" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <title>投資淨值 Tracker V2.5</title>
+  <title>投資淨值 Tracker V2.6</title>
   <style>
     :root{
       --bg:#0b0f14; --panel:#121820; --panel2:#18212b; --text:#f5f7fa; --muted:#96a1ad;
@@ -124,12 +124,12 @@
       <div class="acceleratorSub hidden" id="acceleratorDetail"></div>
       <div class="metricStrip">
         <div class="heroMoney"><span class="label">目前總資產</span><strong id="homeAsset">—</strong></div>
-        <div><span class="label">累計報酬</span><strong id="homeReturn">—</strong></div>
+        <div><span class="label" id="homeReturnLabel">累計報酬</span><strong id="homeReturn">—</strong></div>
         <div><span class="label" title="歷史任一正 NAV 低點至其後高點的最大漲幅">最大漲幅</span><strong id="statRunup">—</strong></div>
         <div><span class="label">最大回撤</span><strong id="statMdd">—</strong></div>
       </div>
     </div>
-    <div class="card trendCard"><div class="cardHeading"><h2><span data-icon="trend"></span>趨勢</h2><div class="seg"><button id="segNav" class="active">淨值曲線</button><button id="segAsset">資產成長</button></div></div>
+    <div class="card trendCard"><div class="cardHeading"><h2><span data-icon="trend"></span>趨勢 <span class="periodTag" id="trendPeriodTag">Total</span></h2><div class="seg"><button id="segNav" class="active">淨值曲線</button><button id="segAsset">資產成長</button></div></div>
       <div class="trendReadout"><span id="trendPrimaryLabel">NAV</span><strong id="trendPrimaryValue">—</strong><span id="trendPrimaryReturn" class="returnBadge">—</span></div>
       <div class="info3" id="homeInfoGrid">
         <div class="infoItem"><span class="label">日期</span><b id="chartDate">—</b></div>
@@ -144,29 +144,42 @@
     <div class="card homeBenchCard"><div class="cardHeading"><h2><span data-icon="bars"></span>Benchmark</h2><button id="gotoBenchmark" class="textButton">大盤對比 ›</button></div>
       <div class="triple benchCards"><div><span class="label">我的 NAV</span><strong id="homeBMine">—</strong><div class="spark" id="homeBMineSpark" aria-hidden="true"></div></div><div><span class="label">S&amp;P 500</span><strong id="homeBSp">—</strong><div class="spark" id="homeBSpSpark" aria-hidden="true"></div></div><div><span class="label">台灣加權</span><strong id="homeBTw">—</strong><div class="spark" id="homeBTwSpark" aria-hidden="true"></div></div></div><div class="note" id="homeBenchDate"></div>
     </div>
+    <div class="card performanceCard">
+      <details id="performanceDetails">
+        <summary class="performanceSummary"><span data-icon="calendarRange"></span><span class="performanceTitle">績效區間</span><span id="performanceSummaryLabel" class="performanceSummaryLabel">Total</span></summary>
+        <div class="performanceBody">
+          <div class="rangeButtons" id="performanceModes"><button type="button" data-period="year">年度</button><button type="button" data-period="quarter">季度</button><button type="button" data-period="month">月度</button><button type="button" data-period="all">全部</button><button type="button" data-period="custom">自訂</button></div>
+          <div class="performanceSelects" id="performanceSelects"><select id="performanceYear" aria-label="績效年度"></select><select id="performanceQuarter" aria-label="績效季度"><option value="1">第 1 季</option><option value="2">第 2 季</option><option value="3">第 3 季</option><option value="4">第 4 季</option></select><select id="performanceMonth" aria-label="績效月份"></select></div>
+          <div class="rangeFields hidden" id="performanceCustom"><span class="dateField"><input id="performanceStart" aria-label="績效開始日期" type="date"><span class="dateDisplay" aria-hidden="true">—</span><span class="datePickerGlyph" data-icon="calendarRange" aria-hidden="true"></span></span><span>–</span><span class="dateField"><input id="performanceEnd" aria-label="績效結束日期" type="date"><span class="dateDisplay" aria-hidden="true">—</span><span class="datePickerGlyph" data-icon="calendarRange" aria-hidden="true"></span></span></div>
+          <div id="performanceRangeText" class="performanceRangeText" aria-live="polite"></div>
+          <div id="performanceBaseText" class="performanceBaseText"></div>
+        </div>
+      </details>
+    </div>
     <div class="card homeExposureCard"><div class="cardHeading"><h2><span data-icon="layers"></span>資產曝險</h2><span class="small muted" id="exposureDateHint"></span></div>
-      <div class="exposureGrid"><div class="exposureHero"><span class="label">投資曝險</span><strong id="totalExposureRatio">—</strong><div class="progress"><i id="exposureBar"></i></div></div><div class="exposureRows">
+      <div class="exposureGrid"><div class="exposureHero"><span class="label">淨投資曝險</span><strong id="totalExposureRatio">—</strong><div class="progress"><i id="exposureBar"></i></div></div><div class="exposureRows">
       <div><span><i class="dot navDot"></i>現股曝險</span><b id="spotExposure">—</b><small id="spotLev">—</small></div>
-      <div><span><i class="dot spDot"></i>期貨名目曝險</span><b id="futExposure">—</b><small id="futLev">—</small></div></div></div>
-      <div class="triple extraStats"><div><span class="label">累計報酬</span><strong id="statReturn">—</strong></div><div><span class="label">年化報酬</span><strong id="statCagr">—</strong></div><div><span class="label">累計損益</span><strong id="statProfit">—</strong></div></div>
+      <div><span><i class="dot spDot"></i>期貨淨名目曝險</span><b id="futExposure">—</b><small id="futLev">—</small></div></div></div>
+      <div class="triple extraStats"><div><span class="label" id="statReturnLabel">累計報酬</span><strong id="statReturn">—</strong></div><div><span class="label">年化報酬</span><strong id="statCagr">—</strong></div><div><span class="label" id="statProfitLabel">累計損益</span><strong id="statProfit">—</strong></div></div>
     </div>
   </section>
 
   <section id="page-benchmark" class="hidden">
     <div class="card rangeCard"><div class="cardHeading"><h2><span data-icon="calendarRange"></span>日期區間</h2></div><div class="rangeFields"><span class="dateField"><input id="benchStart" aria-label="開始日期" type="date"><span class="dateDisplay" aria-hidden="true">—</span><span class="datePickerGlyph" data-icon="calendarRange" aria-hidden="true"></span></span><span>–</span><span class="dateField"><input id="benchEnd" aria-label="結束日期" type="date"><span class="dateDisplay" aria-hidden="true">—</span><span class="datePickerGlyph" data-icon="calendarRange" aria-hidden="true"></span></span></div>
       <div class="rangeButtons" id="benchRanges"><button data-range="1M">1M</button><button data-range="3M">3M</button><button data-range="6M">6M</button><button data-range="YTD">YTD</button><button data-range="1Y">1Y</button><button data-range="all" class="active">全部</button></div>
+      <button type="button" class="textButton benchPerformanceLink" id="benchPerformanceLink">套用首頁績效區間</button><div class="note" id="benchmarkPeriodBase"></div>
     </div>
     <div class="card"><div class="cardHeading"><h2><span data-icon="trend"></span>累計報酬率</h2><span class="tag" id="benchUnit">基準 100</span></div><div class="legend"><span><i class="dot navDot"></i>我的 NAV</span><span><i class="dot spDot"></i>S&amp;P 500</span><span><i class="dot twDot"></i>台灣加權</span></div>
       <div class="chartbox"><canvas id="benchChart" class="chart" aria-label="三條報酬曲線"></canvas></div>
     </div>
     <div class="card"><div class="cardHeading"><h2><span data-icon="bars"></span>對比報酬</h2><span id="benchmarkDate" class="benchmarkDate">—</span></div><div class="triple benchCards">
       <div><span class="label"><i class="dot navDot"></i>我的 NAV</span><strong id="bMine">—</strong></div><div><span class="label"><i class="dot spDot"></i>S&amp;P 500</span><strong id="bSp">—</strong></div><div><span class="label"><i class="dot twDot"></i>台灣加權</span><strong id="bTw">—</strong></div></div></div>
-    <div class="card"><div class="cardHeading"><h2><span data-icon="layers"></span>超額報酬</h2></div><div class="settingRow"><span class="vsCompare"><span class="vsBadge">VS</span><span>S&amp;P 500</span></span><b id="alphaSp">—</b></div><div class="settingRow"><span class="vsCompare"><span class="vsBadge">VS</span><span>台灣加權</span></span><b id="alphaTw">—</b></div><label class="inlineCheck"><input id="fxBench" type="checkbox"> S&amp;P 500 換算 TWD 報酬</label><div class="note">指數價格報酬，不含股息；以區間首筆完整資料為基準。</div></div>
+    <div class="card"><div class="cardHeading"><h2><span data-icon="layers"></span>超額報酬</h2></div><div class="settingRow"><span class="vsCompare"><span class="vsBadge">VS</span><span>S&amp;P 500</span></span><b id="alphaSp">—</b></div><div class="settingRow"><span class="vsCompare"><span class="vsBadge">VS</span><span>台灣加權</span></span><b id="alphaTw">—</b></div><label class="inlineCheck"><input id="fxBench" type="checkbox"> S&amp;P 500 換算 TWD 報酬</label><div class="note">指數價格報酬，不含股息；以區間 NAV 基準日行情對比；缺少基準或當日行情時顯示 —。</div></div>
   </section>
 
   <section id="page-input" class="hidden">
     <div class="card"><div class="cardHeading"><h2><span data-icon="calendarRange"></span>記錄日期</h2><span class="dateField"><input id="inDate" type="date" aria-label="記錄日期"><span class="dateDisplay" aria-hidden="true">—</span><span class="datePickerGlyph" data-icon="calendarRange" aria-hidden="true"></span></span></div>
-      <div class="dateTools"><button id="prevDate">前一天</button><button id="todayDate" class="active">今天</button><button id="nextDate">後一天</button></div><div id="entryMode" class="modeNote"></div><div id="historyEditTools" class="hidden"><div class="settingRow"><span>期貨名目曝險</span><b id="historyEditExposure"></b></div><button type="button" id="deleteEditedRecord" class="textButton historyDelete">刪除此筆紀錄</button></div>
+      <div class="dateTools"><button id="prevDate">前一天</button><button id="todayDate" class="active">今天</button><button id="nextDate">後一天</button></div><div id="entryMode" class="modeNote"></div><div id="historyEditTools" class="hidden"><div class="settingRow"><span>期貨淨名目曝險</span><b id="historyEditExposure"></b></div><button type="button" id="deleteEditedRecord" class="textButton historyDelete">刪除此筆紀錄</button></div>
     </div>
     <div class="card"><div class="cardHeading"><h2><span data-icon="trend"></span>市場資料</h2><button class="miniBtn" id="refreshMarketData">↻ 自動抓取</button></div>
       <div class="triple marketFields"><label>S&amp;P 500<input id="inSp" type="number" inputmode="decimal" step="0.01"><span id="spAutoHint" class="autoHint"></span></label><label>台灣加權<input id="inTw" type="number" inputmode="decimal" step="0.01"><span id="twAutoHint" class="autoHint"></span></label><label>USD/TWD<input id="inFx" type="number" inputmode="decimal" step="0.001"><span id="fxAutoHint" class="autoHint"></span></label></div><div class="note">可手動修正市場資料。</div>
@@ -263,11 +276,11 @@
       <div class="settingRow"><span>連線測試</span><button class="miniBtn" id="testApi">測試</button></div><div class="note" id="apiStatus" role="status"></div>
     </div>
     <div class="card"><div class="cardHeading"><h2><span data-icon="database"></span>備份與資料管理</h2></div>
-      <button class="settingAction" id="exportJson"><span data-icon="download"></span>匯出 JSON 備份 <span>›</span></button>
-      <label class="settingAction"><span data-icon="upload"></span>匯入 JSON 備份 <span>›</span><input id="importJson" type="file" accept="application/json,.json" hidden></label>
-      <button class="settingAction" id="exportFullCsv"><span data-icon="download"></span><span>匯出完整紀錄 CSV<small>每日明細，可在 Excel 修改</small></span><span>›</span></button>
-      <button class="settingAction" id="exportSummaryCsv"><span data-icon="download"></span>匯出績效摘要 CSV <span>›</span></button>
-      <label class="settingAction"><span data-icon="upload"></span>CSV 批次匯入／更新 <span>›</span><input id="importCsv" type="file" accept=".csv,text/csv" hidden></label>
+      <button class="settingAction" id="exportJson"><span data-icon="upload"></span>匯出 JSON 備份 <span>›</span></button>
+      <label class="settingAction"><span data-icon="download"></span>匯入 JSON 備份 <span>›</span><input id="importJson" type="file" accept="application/json,.json" hidden></label>
+      <button class="settingAction" id="exportFullCsv"><span data-icon="upload"></span><span>匯出完整紀錄 CSV<small>每日明細，可在 Excel 修改</small></span><span>›</span></button>
+      <button class="settingAction" id="exportSummaryCsv"><span data-icon="upload"></span>匯出績效摘要 CSV <span>›</span></button>
+      <label class="settingAction"><span data-icon="download"></span>CSV 批次匯入／更新 <span>›</span><input id="importCsv" type="file" accept=".csv,text/csv" hidden></label>
       <div id="csvPreview" class="importPreview hidden">
         <div class="rowTop">
           <div><div class="font-medium">匯入預覽</div><div id="csvFileName" class="small muted"></div></div>
@@ -298,7 +311,7 @@
       <button class="settingAction" id="themeSetting"><span>日夜模式</span><span id="themeStatus"></span></button>
       <div class="settingRow"><span>隱私截圖模式</span><button id="privacySetting" role="switch" aria-label="隱私截圖模式" class="switch"></button></div>
     </div>
-    <div class="card"><div class="cardHeading"><h2><span data-icon="info"></span>版本管理</h2></div><div class="settingRow"><span>目前版本</span><strong>PWA V2.5</strong></div><div class="settingRow"><span>建置日期</span><span>2026/12/31</span></div><div class="settingRow"><span>資料儲存位置</span><span>本機 LocalStorage</span></div></div>
+    <div class="card"><div class="cardHeading"><h2><span data-icon="info"></span>版本管理</h2></div><div class="settingRow"><span>目前版本</span><strong>PWA V2.6</strong></div><div class="settingRow"><span>建置日期</span><span>2026/12/31</span></div><div class="settingRow"><span>資料儲存位置</span><span>本機 LocalStorage</span></div></div>
   </section>
 </div>
 
@@ -422,7 +435,8 @@
     {id:'ibkr',name:'IBKR 總資產',type:'overseas',currency:'USD',enabled:true}
   ];
   let state=load()||{accounts:cloneObj(DEFAULT_ACCOUNTS),records:[],settings:{fxBench:true,hideAmounts:false,marketApiUrl:'https://investment-market-api.arnold-chiu.workers.dev'}};
-  let homeMode='nav', homeIndex=null, benchIndex=null, editingDate=null, draftRecord=null, currentPage='home', benchRange='all', histRange='all';
+  let homeMode='nav', homeIndex=null, benchIndex=null, editingDate=null, draftRecord=null, currentPage='home', benchRange='performance', histRange='all';
+  let performanceSelection=null, performanceManual=false, homeCursorTouched=false;
   let historyProfitOverride=false;
   let resetInProgress=false;
 
@@ -722,6 +736,38 @@
   }));
   $('#quickAdd').addEventListener('click',()=>startNewRecord(today()));
 
+  // V2.52: Mobile-only futures stepper. Keep the original quantity input and data schema.
+  function nextFutureQuantity(value,delta){
+    const parsed=Number(value),current=Number.isFinite(parsed)?Math.trunc(parsed):0;
+    // Signed contracts: long is positive, short is negative (including crossing zero).
+    return current+delta;
+  }
+  function addFutureQuantityStepper(row,input){
+    if(!input)return;
+    const label=input.closest('label');
+    if(!label)return;
+    const group=document.createElement('div');group.className='futureQtyStepper';
+    label.classList.add('futureQtyValue');
+    row.classList.add('hasQtyStepper');
+    label.before(group);
+    const makeButton=(delta)=>{
+      const button=document.createElement('button');
+      button.type='button';button.className='futureQtyButton';
+      button.textContent=delta<0?'−':'+';
+      button.setAttribute('aria-label',(delta<0?'減少':'增加')+' 1 口：'+input.getAttribute('aria-label'));
+      button.addEventListener('click',()=>{
+        if(input.disabled||isAmountHidden())return;
+        const value=nextFutureQuantity(input.value,delta);
+        if(input.value!==''&&Number(input.value)===value)return;
+        input.value=String(value);
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+        input.dispatchEvent(new Event('change',{bubbles:true}));
+      });
+      return button;
+    };
+    group.append(makeButton(-1),label,makeButton(1));
+  }
+
   function renderInput(){
     const enabled=state.accounts.filter(a=>a.enabled);
     const desktop=window.matchMedia('(min-width:700px)').matches;
@@ -768,6 +814,7 @@
       row.innerHTML=`<label><span class="futLabel" title="${esc(name)}">${esc(name)}</span><input data-twprice="${code}" type="number" inputmode="decimal" step="0.01" placeholder="價格／點位" aria-label="${esc(name)} 價格"></label>
       <label><span class="futLabel">口數</span><input data-twqty="${code}" type="number" inputmode="numeric" step="1" value="0" aria-label="${esc(name)} 口數"></label>
       <div class="futMultiplier small muted" data-twmult="${code}">× NT$${mult.toLocaleString()}/點</div><span class="autoHint futHint" data-auto-hint="tw-${code}"></span>`;
+      addFutureQuantityStepper(row,row.querySelector('[data-twqty]'));
       if(['NYF','SRF'].includes(code)){
         row.querySelector('[data-twprice]').addEventListener('input',()=>{
           autoHint(row.querySelector('[data-auto-hint]'),'手動輸入','warn');
@@ -810,6 +857,7 @@
       <label><span class="futLabel" title="${esc(name)}">${esc(name)}</span><input data-us="price" type="number" inputmode="decimal" step="0.01" value="${esc(f.price??'')}" placeholder="價格／點位" aria-label="${esc(symbol)} 價格"></label>
       <label><span class="futLabel">${isEtf?"股數":"口數"}</span><input data-us="qty" type="number" inputmode="${isEtf?"decimal":"numeric"}" step="${isEtf?"any":"1"}" ${isEtf?'min="0"':''} value="${esc(f.qty??0)}" aria-label="${esc(symbol)} ${isEtf?"股數":"口數"}"></label>
       <div class="futMultiplier small muted">${isEtf?"× "+ETF_MULT+" 倍":"× US$"+mult.toLocaleString()+"/點"}</div><span class="autoHint futHint" data-auto-hint="us"></span>`;
+      if(!isEtf)addFutureQuantityStepper(row,row.querySelector('[data-us="qty"]'));
       row.querySelector('[data-us="price"]').addEventListener('input',()=>autoHint(row.querySelector('[data-auto-hint="us"]'),'手動輸入','warn'));
       wrap.appendChild(row);
     });
@@ -1001,7 +1049,7 @@
     }
 
     state.records.sort((a,b)=>a.date.localeCompare(b.date));
-    recalc();save();editingDate=null;draftRecord=null;homeIndex=null;benchIndex=null;toast('已儲存 '+r.date);page('home');
+    recalc();save();editingDate=null;draftRecord=null;homeIndex=null;homeCursorTouched=false;benchIndex=null;toast('已儲存 '+r.date);page('home');
   });
 
   function totalAsset(r){
@@ -1010,8 +1058,9 @@
     },0);
   }
   function futuresExposureTwd(r){
-    let tw=0;Object.values(r.twFutures||{}).forEach(f=>tw+=Math.abs(num(f.qty)*num(f.price)*num(f.mult)));
-    let us=0;(r.usFutures||[]).forEach(f=>us+=Math.abs(num(f.qty)*num(f.price)*num(f.mult))*r.fx);
+    // Net notional exposure: preserve the direction of each contract, including USD conversion.
+    let tw=0;Object.values(r.twFutures||{}).forEach(f=>tw+=num(f.qty)*num(f.price)*num(f.mult));
+    let us=0;(r.usFutures||[]).forEach(f=>us+=num(f.qty)*num(f.price)*num(f.mult)*num(r.fx));
     return tw+us;
   }
   function usEtfExposureTwd(r){
@@ -1074,23 +1123,91 @@
   }
   recalc();
 
-  function calcStats(){
-    if(!state.records.length)return {};
-    const first=state.records[0],last=state.records.at(-1),cum=last.nav/100-1;
-    const days=Math.max(1,(new Date(last.date)-new Date(first.date))/86400000);
-    const cagr=days>=30?Math.pow(last.nav/100,365/days)-1:null;
-    let peak=state.records[0].nav,mdd=0,trough=Infinity,runup=0;
-    state.records.forEach(r=>{
-      peak=Math.max(peak,r.nav);mdd=Math.min(mdd,r.nav/peak-1);
-      // Maximum run-up: only chronological trough-to-subsequent-peak pairs.
-      // Non-positive NAV cannot be a percentage-return denominator.
-      if(Number.isFinite(r.nav)&&r.nav>0){
-        trough=Math.min(trough,r.nav);
-        runup=Math.max(runup,r.nav/trough-1);
-      }
-    });
-    return {cum,cagr,mdd,runup,last};
+  // Performance selection is session-only; the permanent NAV and record schema stay unchanged.
+  function defaultPerformance(records){
+    const first=records[0]?.date||today(),last=records.at(-1)?.date||first;
+    const month=Number(last.slice(5,7))||1;
+    return {mode:records.length?'year':'all',year:last.slice(0,4),quarter:String(Math.ceil(month/3)),month:String(month),start:first,end:last};
   }
+  function ensurePerformance(){
+    const def=defaultPerformance(state.records);
+    if(!performanceSelection||(!performanceManual&&(performanceSelection.year!==def.year||performanceSelection.mode!==def.mode))){
+      performanceSelection=def;homeIndex=null;homeCursorTouched=false;
+    }else if(!performanceManual){performanceSelection=def}
+    return performanceSelection;
+  }
+  function performanceBounds(sel,records){
+    if(sel.mode==='all')return [records[0]?.date||'',records.at(-1)?.date||''];
+    if(sel.mode==='custom')return [sel.start,sel.end];
+    const year=String(sel.year),month=sel.mode==='year'?1:sel.mode==='quarter'?(Number(sel.quarter)-1)*3+1:Number(sel.month);
+    const lastMonth=sel.mode==='year'?12:sel.mode==='quarter'?month+2:month;
+    const pad=n=>String(n).padStart(2,'0');
+    const lastDay=new Date(Date.UTC(Number(year),lastMonth,0)).getUTCDate();
+    return [year+'-'+pad(month)+'-01',year+'-'+pad(lastMonth)+'-'+pad(lastDay)];
+  }
+  function periodDataset(records,from,to){
+    const empty={rows:[],base:null,last:null,nav:[],from,to,partial:false,measurable:false};
+    if(!from||!to||from>to)return empty;
+    const inside=records.filter(r=>r.date>=from&&r.date<=to&&Number.isFinite(r.nav));
+    if(!inside.length)return empty;
+    // Previous close is the anchor; never drop the first day of a period.
+    const prior=records.filter(r=>r.date<from&&Number.isFinite(r.nav)&&r.nav>0).at(-1);
+    const base=prior||inside.find(r=>r.nav>0);
+    if(!base)return empty;
+    const rows=prior?[prior,...inside]:inside.slice(inside.indexOf(base));
+    return {rows,base,last:rows.at(-1),nav:rows.map(r=>r.nav/base.nav*100),from,to,partial:!prior&&base.date>from,measurable:rows.length>1};
+  }
+  function periodStats(p){
+    if(!p.measurable)return {cum:null,cagr:null,mdd:null,runup:null,profit:null};
+    const ratio=p.last.nav/p.base.nav,cum=ratio-1;
+    const days=(new Date(p.last.date+'T00:00:00Z')-new Date(p.base.date+'T00:00:00Z'))/86400000;
+    const annual=days>=30&&ratio>=0?Math.pow(ratio,365/days)-1:null;
+    const cagr=Number.isFinite(annual)?annual:null;
+    let peak=100,trough=100,mdd=0,runup=0;
+    p.nav.forEach(v=>{
+      peak=Math.max(peak,v);mdd=Math.min(mdd,v/peak-1);
+      if(v>0){trough=Math.min(trough,v);runup=Math.max(runup,v/trough-1)}
+    });
+    const profit=Number.isFinite(p.last.profit)&&Number.isFinite(p.base.profit)?p.last.profit-p.base.profit:null;
+    return {cum,cagr,mdd,runup,profit};
+  }
+  function currentPerformance(){const sel=ensurePerformance();return periodDataset(state.records,...performanceBounds(sel,state.records))}
+  function performanceLabel(sel){
+    return sel.mode==='all'?'Total':sel.mode==='year'?sel.year+' 年度':sel.mode==='quarter'?sel.year+' Q'+sel.quarter:sel.mode==='month'?sel.year+'/'+String(sel.month).padStart(2,'0'):'自訂區間';
+  }
+  function periodReturnLabel(mode){return ({year:'年度報酬',quarter:'季度報酬',month:'月度報酬',all:'累計報酬',custom:'區間報酬'})[mode]||'區間報酬'}
+  function syncPerformanceControls(p){
+    const sel=ensurePerformance();
+    const years=[...new Set([...state.records.map(r=>r.date.slice(0,4)),sel.year])].sort().reverse();
+    $('#performanceYear').innerHTML=years.map(y=>'<option value="'+esc(y)+'">'+esc(y)+' 年</option>').join('');
+    $('#performanceYear').value=sel.year;
+    $('#performanceQuarter').value=sel.quarter;$('#performanceMonth').value=sel.month;
+    $$('#performanceModes button').forEach(b=>{const active=b.dataset.period===sel.mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
+    const selecting=['year','quarter','month'].includes(sel.mode);
+    $('#performanceSelects').classList.toggle('hidden',!selecting);
+    $('#performanceQuarter').classList.toggle('hidden',sel.mode!=='quarter');
+    $('#performanceMonth').classList.toggle('hidden',sel.mode!=='month');
+    $('#performanceCustom').classList.toggle('hidden',sel.mode!=='custom');
+    setDateValue('performanceStart',sel.start);setDateValue('performanceEnd',sel.end);
+    const label=performanceLabel(sel);
+    $('#performanceSummaryLabel').textContent=label;
+    $('#trendPeriodTag').textContent=label;
+    $('#homeReturnLabel').textContent=periodReturnLabel(sel.mode);
+    $('#statReturnLabel').textContent=periodReturnLabel(sel.mode);
+    $('#statProfitLabel').textContent=sel.mode==='all'?'累計損益':'區間損益';
+    const slash=d=>d.replaceAll('-','/');
+    $('#performanceRangeText').textContent=p.from&&p.to?(p.from>p.to?'起始日不可晚於結束日':slash(p.from)+' ～ '+slash(p.to)):'尚無紀錄';
+    $('#performanceBaseText').textContent=p.base?'基準 '+slash(p.base.date)+' = 100 ｜ 資料至 '+slash(p.last.date)+(p.partial?'（期初資料不足）':'')+(!p.measurable?'（尚無區間報酬）':''):'此區間沒有有效資料';
+  }
+  function changePerformance(patch){
+    performanceSelection={...ensurePerformance(),...patch};performanceManual=true;homeIndex=null;homeCursorTouched=false;benchRange='performance';benchIndex=null;renderHome();
+  }
+  function resetPerformance(){
+    performanceSelection=null;performanceManual=false;homeIndex=null;homeCursorTouched=false;benchRange='performance';benchIndex=null;
+  }
+  $('#performanceMonth').innerHTML=Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' 月</option>').join('');
+  $$('#performanceModes button').forEach(b=>b.addEventListener('click',()=>changePerformance({mode:b.dataset.period})));
+  [['performanceYear','year'],['performanceQuarter','quarter'],['performanceMonth','month'],['performanceStart','start'],['performanceEnd','end']].forEach(([id,key])=>$('#'+id).addEventListener('change',e=>changePerformance({[key]:e.target.value})));
   function setClass(el,val){el.classList.remove('pos','neg');if(val>0)el.classList.add('pos');if(val<0)el.classList.add('neg')}
 
 
@@ -1118,6 +1235,7 @@
         el.disabled=privacyDisabledFields.get(el);
         privacyDisabledFields.delete(el);
       }
+      el.closest('.futureQtyStepper')?.querySelectorAll('.futureQtyButton').forEach(button=>{button.disabled=hidden||el.disabled});
     });
   }
   function updatePrivacyButtons(){
@@ -1141,7 +1259,7 @@
   $('#privacySetting').addEventListener('click',toggleAmountPrivacy);
   $('#themeBtn').addEventListener('click',toggleTheme);
   $('#themeSetting').addEventListener('click',toggleTheme);
-  $('#gotoBenchmark').addEventListener('click',()=>page('benchmark'));
+  $('#gotoBenchmark').addEventListener('click',()=>{benchRange='performance';benchIndex=null;page('benchmark')});
   $('#gaugeHelp').addEventListener('click',()=>$('#acceleratorDetail').classList.toggle('hidden'));
   $$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 
@@ -1163,76 +1281,82 @@
   const heroMetricsObserver=new ResizeObserver(fitHeroMetrics);
   heroMetricsObserver.observe($('#page-home .metricStrip'));
   if(document.fonts?.ready)document.fonts.ready.then(fitHeroMetrics);
+  // Round the signed multiple consistently (e.g. 0.345 -> 0.35, not binary-float 0.34).
+  function formatAccelerator(v){
+    if(!Number.isFinite(v))return '0.00';
+    const rounded=Math.round((Math.abs(v)+Number.EPSILON)*100)/100;
+    return (v<0?'-':'')+rounded.toFixed(2);
+  }
   // Use the displayed two-decimal multiple so the colour agrees with its label.
   function acceleratorLevel(v){
     if(!Number.isFinite(v))return 'normal';
-    const shown=Number(v.toFixed(2));
+    if(v<0)return 'negative';
+    const shown=Number(formatAccelerator(v));
     return shown>=3.5?'critical':shown>=2.5?'purple':shown>=1.5?'yellow':'normal';
   }
   function updateAcceleratorLevel(v){
     $('#acceleratorTop').dataset.exposureLevel=acceleratorLevel(v);
   }
+  function setValue(id,text,value=null){const el=$('#'+id);el.textContent=text;setClass(el,value)}
   function renderHome(){
-    recalc();const s=calcStats();
-    if(!s.last){updateAcceleratorLevel(null);drawGauge(null);['trendPrimaryValue','trendPrimaryReturn','spotLev','spotExposure','totalExposureRatio','homeBMine','homeBSp','homeBTw','homeAsset','homeReturn','statRunup','statReturn','statCagr','statMdd','statProfit','futExposure','futLev','acceleratorValue','chartDate','chartV1','chartV2','chartDailyProfit'].forEach(id=>$('#'+id).textContent='—');$('#trendPrimaryLabel').textContent=homeMode==='nav'?'NAV':'總資產';$('#trendPrimaryReturn').classList.toggle('hidden',homeMode!=='nav');$('#acceleratorDate').textContent='尚無資料';['homeBMine','homeBSp','homeBTw'].forEach(id=>$('#'+id+'Spark').innerHTML='');$('#exposureBar').style.width='0%';$('#exposureDateHint').textContent='';$('#acceleratorDetail').textContent='1倍現股 + 2倍ETF補充 + 綜合券商股票 + 期貨曝險 ÷ 總資產';updatePrivacyButtons();fitHeroMetrics();drawHome();return}
-    if(currentPage==='home')$('#todayLabel').textContent='更新日期：'+s.last.date.replaceAll('-','/');
-    $('#homeAsset').textContent=displayMoney(s.last.asset).replace('NT$ ','NT$');
-    $('#homeReturn').textContent=fmtPct(s.cum*100);setClass($('#homeReturn'),s.cum);
-    $('#statReturn').textContent=fmtPct(s.cum*100);setClass($('#statReturn'),s.cum);
-    $('#statCagr').textContent=s.cagr===null?'資料不足':fmtPct(s.cagr*100);if(s.cagr!==null)setClass($('#statCagr'),s.cagr);
-    $('#statMdd').textContent=fmtPct(s.mdd*100);setClass($('#statMdd'),s.mdd);
-    $('#statProfit').textContent=displayProfit(s.last.profit);setClass($('#statProfit'),s.last.profit);
-    $('#statRunup').textContent=fmtPct(s.runup*100);setClass($('#statRunup'),s.runup);
-    const b=benchSeries(false);['homeBMine','homeBSp','homeBTw'].forEach((id,k)=>{const v=[b.mine,b.sp,b.tw][k].at(-1);$('#'+id).textContent=Number.isFinite(v)?fmtPct(v-100):'—';setClass($('#'+id),v-100);$('#'+id+'Spark').innerHTML=sparkline([b.mine,b.sp,b.tw][k])});$('#homeBenchDate').textContent=b.rs.length?'基準日 '+b.rs[0].date+' · '+(state.settings.fxBench?'TWD':'原幣指數'):'尚無完整大盤資料';
-    updatePrivacyButtons();fitHeroMetrics();
-    homeIndex=homeIndex===null?state.records.length-1:Math.min(homeIndex,state.records.length-1);drawHome();updateHomeInfo();
+    recalc();const p=currentPerformance(),s=periodStats(p),latest=state.records.at(-1);
+    syncPerformanceControls(p);
+    if(currentPage==='home')$('#todayLabel').textContent='更新日期：'+(latest?.date||today()).replaceAll('-','/');
+    setValue('homeAsset',latest?displayMoney(latest.asset).replace('NT$ ','NT$'):'—');
+    for(const [id,v] of [['homeReturn',s.cum],['statReturn',s.cum],['statMdd',s.mdd],['statRunup',s.runup],['statCagr',s.cagr]]){
+      setValue(id,Number.isFinite(v)?fmtPct(v*100):id==='statCagr'&&p.measurable?'資料不足':'—',v);
+    }
+    setValue('statProfit',Number.isFinite(s.profit)?displayProfit(s.profit):'—',s.profit);
+    const b=periodBenchmark(p);
+    ['homeBMine','homeBSp','homeBTw'].forEach((id,k)=>{
+      const series=[b.mine,b.sp,b.tw][k],v=series.at(-1);
+      setValue(id,p.measurable&&Number.isFinite(v)?fmtPct(v-100):'—',p.measurable&&Number.isFinite(v)?v-100:null);
+      $('#'+id+'Spark').innerHTML=sparkline(series);
+    });
+    $('#homeBenchDate').textContent=p.base?'基準日 '+p.base.date+' · 至 '+p.last.date+' · '+(state.settings.fxBench?'TWD':'原幣指數'):'尚無區間資料';
+    homeIndex=p.rows.length?(homeIndex===null?p.rows.length-1:Math.min(homeIndex,p.rows.length-1)):null;
+    updateHomeExposure(homeCursorTouched&&homeIndex!==null?p.rows[homeIndex]:latest);
+    updateHomeInfo(p);updatePrivacyButtons();fitHeroMetrics();drawHome();
   }
-  $('#segNav').addEventListener('click',()=>{homeMode='nav';$('#segNav').classList.add('active');$('#segAsset').classList.remove('active');drawHome();if(state.records.length)updateHomeInfo();else renderHome()});
-  $('#segAsset').addEventListener('click',()=>{homeMode='asset';$('#segAsset').classList.add('active');$('#segNav').classList.remove('active');drawHome();if(state.records.length)updateHomeInfo();else renderHome()});
-  function updateHomeInfo(){
-    if(homeIndex==null||!state.records[homeIndex])return;
-    const r=state.records[homeIndex];$('#chartDate').textContent=r.date;
-    $('#acceleratorDate').textContent=r.date;
-    const exposureHint=$('#exposureDateHint');if(exposureHint)exposureHint.textContent=r.date;
-    $('#acceleratorValue').innerHTML=(Number.isFinite(r.positionAccelerator)?r.positionAccelerator:0).toFixed(2)+'<span class="x">x</span>';
-    updateAcceleratorLevel(r.positionAccelerator);
-    drawGauge(r.positionAccelerator);
+  $('#segNav').addEventListener('click',()=>{homeMode='nav';$('#segNav').classList.add('active');$('#segAsset').classList.remove('active');updateHomeInfo(currentPerformance());drawHome()});
+  $('#segAsset').addEventListener('click',()=>{homeMode='asset';$('#segAsset').classList.add('active');$('#segNav').classList.remove('active');updateHomeInfo(currentPerformance());drawHome()});
+  function updateHomeExposure(r){
+    if(!r){
+      updateAcceleratorLevel(null);drawGauge(null);
+      for(const id of ['acceleratorValue','spotExposure','spotLev','totalExposureRatio','futExposure','futLev'])setValue(id,'—');
+      $('#acceleratorDate').textContent='尚無資料';$('#exposureDateHint').textContent='';$('#exposureBar').style.width='0%';
+      $('#acceleratorDetail').textContent='（1倍現股 + 2倍ETF補充 + 綜合券商股票 + 海外ETF + 期貨淨曝險）÷ 總資產；期貨多單為正、空單為負。';return;
+    }
+    $('#acceleratorDate').textContent=r.date;$('#exposureDateHint').textContent=r.date;
+    $('#acceleratorValue').innerHTML=formatAccelerator(r.positionAccelerator)+'<span class="x">x</span>';
+    updateAcceleratorLevel(r.positionAccelerator);drawGauge(r.positionAccelerator);
     const spot=r.autoSpotExposure+r.leveragedEtfSupplement+r.overseasBrokerStockExposure+r.usEtfExposure;
     $('#spotExposure').textContent=displayMoney(spot);$('#spotLev').textContent=r.asset>0?(spot/r.asset*100).toFixed(1)+'%':'—';
     $('#totalExposureRatio').textContent=r.asset>0?(r.positionAccelerator*100).toFixed(1)+'%':'—';
     $('#exposureBar').style.width=Math.max(0,Math.min(100,r.positionAccelerator/3*100))+'%';
-    $('#chartDailyProfit').textContent=r.dailyProfit==null?'—':displayProfit(r.dailyProfit);setClass($('#chartDailyProfit'),r.dailyProfit);
-    $('#assetLegend').classList.toggle('hidden',homeMode!=='asset');
     $('#futExposure').textContent=displayMoney(r.futExposure||0);
     $('#futLev').textContent=r.asset?((r.futExposure||0)/r.asset*100).toFixed(1)+'%':'—';
     $('#acceleratorDetail').textContent=isAmountHidden()
-      ? '1倍現股 ***** + ETF補充 ***** + 綜合券商股票 ***** + 海外ETF ***** + 期貨 ***** ÷ 總資產 *****'
-      : '1倍現股 '+fmtMoney(r.autoSpotExposure||0)+' + ETF補充 '+fmtMoney(r.leveragedEtfSupplement||0)+' + 綜合券商股票 '+fmtMoney(r.overseasBrokerStockExposure||0)+' + 海外ETF '+fmtMoney(r.usEtfExposure||0)+' + 期貨 '+fmtMoney(r.futExposure||0)+' ÷ 總資產 '+fmtMoney(r.asset||0);
-    const primaryReturn=$('#trendPrimaryReturn');
+      ? '（1倍現股 ***** + ETF補充 ***** + 綜合券商股票 ***** + 海外ETF ***** + 期貨淨曝險 *****）÷ 總資產 *****；期貨多單為正、空單為負。'
+      : '（1倍現股 '+fmtMoney(r.autoSpotExposure||0)+' + ETF補充 '+fmtMoney(r.leveragedEtfSupplement||0)+' + 綜合券商股票 '+fmtMoney(r.overseasBrokerStockExposure||0)+' + 海外ETF '+fmtMoney(r.usEtfExposure||0)+(r.futExposure<0?' − 期貨空方淨曝險 ':' + 期貨淨曝險 ')+fmtMoney(Math.abs(r.futExposure||0))+'）÷ 總資產 '+fmtMoney(r.asset||0);
+    if(r.positionAccelerator<0)$('#acceleratorDetail').textContent+='；淨空方：儀表指針停在 0，負倍數仍照實顯示。';
+  }
+  function updateHomeInfo(p=currentPerformance()){
+    const r=homeIndex===null?null:p.rows[homeIndex],v=homeIndex===null?null:p.nav[homeIndex];
     $('#trendPrimaryLabel').textContent=homeMode==='nav'?'NAV':'總資產';
-    $('#trendPrimaryValue').textContent=homeMode==='nav'?r.nav.toFixed(2):displayMoney(r.asset);
-    primaryReturn.textContent=fmtPct(r.nav-100);setClass(primaryReturn,r.nav-100);
-    primaryReturn.classList.toggle('hidden',homeMode!=='nav');
-    const infoGrid=$('#homeInfoGrid');
-    const dailyProfitBox=$('#dailyProfitBox');
-
-    if(homeMode==='nav'){
-      $('#chartL1').textContent='NAV';
-      $('#chartV1').textContent=r.nav.toFixed(2);
-      $('#chartL2').textContent='單日報酬';
-      $('#chartV2').textContent=fmtPct(r.daily*100);
-      dailyProfitBox.classList.remove('hidden');
-      infoGrid.classList.add('four');
-    }
-    else{
-      $('#chartL1').textContent='總資產';
-      $('#chartV1').textContent=displayMoney(r.asset);
-      $('#chartL2').textContent='累計投入';
-      $('#chartV2').textContent=displayMoney(r.invested);
-      $('#chartDailyProfit').textContent=r.dailyProfit===null?'—':displayProfit(r.dailyProfit);
-      dailyProfitBox.classList.remove('hidden');
-      infoGrid.classList.add('four');
-    }
+    $('#trendPrimaryReturn').classList.toggle('hidden',homeMode!=='nav');
+    $('#assetLegend').classList.toggle('hidden',homeMode!=='asset');
+    $('#chartL2').textContent=homeMode==='nav'?'單日報酬':'累計投入';
+    $('#chartL1').textContent=homeMode==='nav'?'NAV':'總資產';
+    $('#homeInfoGrid').classList.add('four');$('#dailyProfitBox').classList.remove('hidden');
+    if(!r){for(const id of ['chartDate','trendPrimaryValue','trendPrimaryReturn','chartV1','chartV2','chartDailyProfit'])setValue(id,'—');return}
+    $('#chartDate').textContent=r.date;
+    const inPeriod=r.date>=p.from&&homeIndex>0;
+    setValue('chartDailyProfit',inPeriod&&r.dailyProfit!=null?displayProfit(r.dailyProfit):'—',inPeriod?r.dailyProfit:null);
+    $('#trendPrimaryValue').textContent=homeMode==='nav'&&Number.isFinite(v)?v.toFixed(2):homeMode==='asset'?displayMoney(r.asset):'—';
+    setValue('trendPrimaryReturn',Number.isFinite(v)?fmtPct(v-100):'—',Number.isFinite(v)?v-100:null);
+    $('#chartV1').textContent=homeMode==='nav'&&Number.isFinite(v)?v.toFixed(2):displayMoney(r.asset);
+    $('#chartV2').textContent=homeMode==='nav'?(inPeriod?fmtPct(r.daily*100):'—'):displayMoney(r.invested);
   }
 
   function setupCanvas(canvas,drawer,pick){
@@ -1265,7 +1389,7 @@
   function drawBenchmarkLabels(ctx,w,h,layout,series,index,y){
     if(index==null||h-layout.t-layout.b<3*layout.height+6)return;
     const bx=w-layout.width-2,edge=w-layout.r;
-    const points=series.map((s,i)=>({label:BENCH_LABELS[i],color:s.color,py:y(s.data[index]),order:i})).filter(p=>Number.isFinite(p.py));
+    const points=series.map((s,i)=>({label:BENCH_LABELS[i],color:s.color,py:Number.isFinite(s.data[index])?y(s.data[index]):NaN,order:i})).filter(p=>Number.isFinite(p.py));
     const positions=benchmarkLabelPositions(points,layout.t,h-layout.b,layout.height);
     ctx.save();ctx.font=layout.font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.setLineDash([]);
     positions.forEach(p=>{
@@ -1297,11 +1421,11 @@
   }
 
   const redrawHome=setupCanvas($('#homeChart'),(ctx,w,h,dpr)=>{
-    const rs=state.records;
-    const series=homeMode==='nav'?[{data:rs.map(r=>r.nav),color:cssVar('--home-curve')||cssVar('--chart-nav'),width:2.6}]:
+    const p=currentPerformance(),rs=p.rows;
+    const series=homeMode==='nav'?[{data:p.nav,color:cssVar('--home-curve')||cssVar('--chart-nav'),width:2.6}]:
       [{data:rs.map(r=>r.asset),color:cssVar('--chart-nav'),width:3},{data:rs.map(r=>r.invested),color:cssVar('--chart-sp'),width:2.5}];
     drawLines(ctx,w,h,dpr,series,homeIndex,rs.map(r=>r.date.slice(5)),homeMode==='asset'&&isAmountHidden());
-  },(x,w)=>{if(!state.records.length)return;homeIndex=Math.max(0,Math.min(state.records.length-1,Math.round((x-(homeMode==='asset'&&isAmountHidden()?12:36))/Math.max(1,w-(homeMode==='asset'&&isAmountHidden()?34:58))*(state.records.length-1))));drawHome();updateHomeInfo()});
+  },(x,w)=>{const p=currentPerformance();if(!p.rows.length)return;homeIndex=Math.max(0,Math.min(p.rows.length-1,Math.round((x-(homeMode==='asset'&&isAmountHidden()?12:36))/Math.max(1,w-(homeMode==='asset'&&isAmountHidden()?34:58))*(p.rows.length-1))));homeCursorTouched=true;updateHomeExposure(p.rows[homeIndex]);drawHome();updateHomeInfo(p)});
   function drawHome(){redrawHome()}
 
   function interval(mode,records){
@@ -1316,24 +1440,34 @@
     const [a,b]=interval(mode,state.records);setDateValue(prefix+'Start',a);setDateValue(prefix+'End',b);
     $$('#'+prefix+'Ranges button').forEach(x=>x.classList.toggle('active',x.dataset.range===mode));
   }
-  function benchSeries(ranged=true){
-    const from=ranged?$('#benchStart').value:'',to=ranged?$('#benchEnd').value:'';
-    const rs=state.records.filter(r=>r.sp>0&&r.tw>0&&r.nav>0&&(!state.settings.fxBench||r.fx>0)&&(!from||r.date>=from)&&(!to||r.date<=to));
-    if(!rs.length)return {rs:[],mine:[],sp:[],tw:[]};
-    const base=rs[0],fx=!!state.settings.fxBench;
-    return {rs,mine:rs.map(r=>r.nav/base.nav*100),sp:rs.map(r=>(r.sp/base.sp)*(fx?r.fx/base.fx:1)*100),tw:rs.map(r=>r.tw/base.tw*100)};
+  function periodBenchmark(p,fx=!!state.settings.fxBench){
+    const base=p.base,rs=p.rows;
+    if(!base)return {rs:[],mine:[],sp:[],tw:[]};
+    const positive=v=>Number.isFinite(Number(v))&&Number(v)>0;
+    return {rs,measurable:p.measurable,mine:p.nav,
+      sp:rs.map(r=>positive(base.sp)&&positive(r.sp)&&(!fx||(positive(base.fx)&&positive(r.fx)))?r.sp/base.sp*(fx?r.fx/base.fx:1)*100:null),
+      tw:rs.map(r=>positive(base.tw)&&positive(r.tw)?r.tw/base.tw*100:null)};
+  }
+  function benchSeries(){
+    const p=benchRange==='performance'?currentPerformance():periodDataset(state.records,$('#benchStart').value,$('#benchEnd').value);
+    return periodBenchmark(p);
   }
   function updateBenchmarkInfo(){
-    const b=benchSeries();if(!b.rs.length){['bMine','bSp','bTw','alphaSp','alphaTw','benchmarkDate'].forEach(id=>$('#'+id).textContent='—');return}
+    const b=benchSeries();if(!b.rs.length){for(const id of ['bMine','bSp','bTw','alphaSp','alphaTw','benchmarkDate'])setValue(id,'—');return}
     const i=Math.max(0,Math.min(benchIndex??b.rs.length-1,b.rs.length-1));$('#benchmarkDate').textContent=b.rs[i].date.replaceAll('-','/');
-    ['bMine','bSp','bTw'].forEach((id,k)=>{const v=[b.mine,b.sp,b.tw][k][i]-100;$('#'+id).textContent=fmtPct(v);setClass($('#'+id),v)});
-    [['alphaSp',b.mine[i]-b.sp[i]],['alphaTw',b.mine[i]-b.tw[i]]].forEach(([id,v])=>{$('#'+id).textContent=(v>=0?'+':'')+v.toFixed(2)+' 個百分點';setClass($('#'+id),v)});
+    if(!b.measurable){for(const id of ['bMine','bSp','bTw','alphaSp','alphaTw'])setValue(id,'—');return}
+    ['bMine','bSp','bTw'].forEach((id,k)=>{const n=[b.mine,b.sp,b.tw][k][i],v=Number.isFinite(n)?n-100:null;setValue(id,Number.isFinite(v)?fmtPct(v):'—',v)});
+    [['alphaSp',b.sp[i]],['alphaTw',b.tw[i]]].forEach(([id,n])=>{const v=Number.isFinite(n)&&Number.isFinite(b.mine[i])?b.mine[i]-n:null;setValue(id,Number.isFinite(v)?(v>=0?'+':'')+v.toFixed(2)+' 個百分點':'—',v)});
   }
   function renderBenchmark(){
     $('#fxBench').checked=!!state.settings.fxBench;$('#benchUnit').textContent='基準 100｜'+(state.settings.fxBench?'TWD':'原幣');
-    if(benchRange!=='custom')updateRange('bench',benchRange);
-    const b=benchSeries();benchIndex=benchIndex===null?Math.max(0,b.rs.length-1):Math.min(benchIndex,Math.max(0,b.rs.length-1));updateBenchmarkInfo();redrawBench();
+    if(benchRange==='performance'){
+      const p=currentPerformance();setDateValue('benchStart',p.from);setDateValue('benchEnd',p.to);
+      $$('#benchRanges button').forEach(x=>x.classList.remove('active'));
+    }else if(benchRange!=='custom')updateRange('bench',benchRange);
+    const b=benchSeries();$('#benchmarkPeriodBase').textContent=b.rs.length?'實際基準日 '+b.rs[0].date.replaceAll('-','/')+' = 100 ｜ 資料至 '+b.rs.at(-1).date.replaceAll('-','/'):'此區間沒有有效資料';benchIndex=benchIndex===null?Math.max(0,b.rs.length-1):Math.min(benchIndex,Math.max(0,b.rs.length-1));updateBenchmarkInfo();redrawBench();
   }
+  $('#benchPerformanceLink').addEventListener('click',()=>{benchRange='performance';benchIndex=null;renderBenchmark()});
   $('#fxBench').addEventListener('change',e=>{state.settings.fxBench=e.target.checked;save();renderBenchmark()});
   $$('#benchRanges button').forEach(b=>b.addEventListener('click',()=>{benchRange=b.dataset.range;benchIndex=null;renderBenchmark()}));
   ['benchStart','benchEnd'].forEach(id=>$('#'+id).addEventListener('change',()=>{benchRange='custom';benchIndex=null;$$('#benchRanges button').forEach(b=>b.classList.remove('active'));renderBenchmark()}));
@@ -1363,7 +1497,7 @@
     const date=editingDate;
     if(!date||!state.records.some(r=>r.date===date)||!confirm('確定刪除 '+date+'？'))return;
     state.records=state.records.filter(r=>r.date!==date);
-    recalc();save();editingDate=null;draftRecord=null;homeIndex=null;benchIndex=null;
+    recalc();save();editingDate=null;draftRecord=null;homeIndex=null;homeCursorTouched=false;benchIndex=null;
     updateHistoryEditTools();page('records');toast('已刪除');
   });
   function renderRecords(){
@@ -1387,7 +1521,7 @@
       const cls=r.dailyProfit>0?'pos':r.dailyProfit<0?'neg':'';
       const tr=document.createElement('tr');tr.className='historyRow';tr.tabIndex=0;
       tr.setAttribute('aria-label','編輯 '+r.date.replaceAll('-','/'));
-      tr.innerHTML='<td>'+esc(r.date.slice(5).replace('-','/'))+'</td><td>'+amount+'</td><td class="'+cls+'">'+p+'</td><td>'+r.nav.toFixed(2)+'</td><td>'+(r.positionAccelerator||0).toFixed(2)+'x</td>';
+      tr.innerHTML='<td>'+esc(r.date.slice(5).replace('-','/'))+'</td><td>'+amount+'</td><td class="'+cls+'">'+p+'</td><td>'+r.nav.toFixed(2)+'</td><td>'+formatAccelerator(r.positionAccelerator)+'</td>';
       const edit=()=>{draftRecord=null;editingDate=r.date;page('input');updateEntryMode()};
       tr.addEventListener('click',edit);
       tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();edit()}});
@@ -1879,13 +2013,13 @@
     });
 
     state.records.sort((a,b)=>a.date.localeCompare(b.date));
-    ensureUsProducts();recalc();save();draftRecord=null;
+    ensureUsProducts();recalc();save();draftRecord=null;homeIndex=null;homeCursorTouched=false;benchIndex=null;
     hideCsvPreview();renderHome();renderRecords();
     toast('CSV 完成：新增 '+added+'、更新 '+updated+'、略過 '+skipped);
   });
 
   $('#importJson').addEventListener('change',async e=>{
-    const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(resetInProgress)return;if(!Array.isArray(obj.accounts)||!Array.isArray(obj.records)||!obj.accounts.every(a=>a&&typeof a.id==='string'&&typeof a.name==='string')||!obj.records.every(r=>r&&typeof r.date==='string'&&r.values&&typeof r.values==='object'))throw new Error();if(obj.records.some(r=>invalidEtfs(r)||duplicateEtfs(r)))throw new Error('Invalid ETF records');if(!confirm('匯入 JSON 將取代目前所有紀錄，是否繼續？')){e.target.value='';return}localStorage.setItem(KEY+'_preimport_backup',JSON.stringify(state));state=obj;migrateState();recalc();save();draftRecord=null;homeIndex=null;benchIndex=null;editingDate=null;renderSettings();renderInput();toast('JSON 已匯入')}catch(err){alert('JSON 格式不正確')}e.target.value=''
+    const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(resetInProgress)return;if(!Array.isArray(obj.accounts)||!Array.isArray(obj.records)||!obj.accounts.every(a=>a&&typeof a.id==='string'&&typeof a.name==='string')||!obj.records.every(r=>r&&typeof r.date==='string'&&r.values&&typeof r.values==='object'))throw new Error();if(obj.records.some(r=>invalidEtfs(r)||duplicateEtfs(r)))throw new Error('Invalid ETF records');if(!confirm('匯入 JSON 將取代目前所有紀錄，是否繼續？')){e.target.value='';return}localStorage.setItem(KEY+'_preimport_backup',JSON.stringify(state));state=obj;migrateState();recalc();resetPerformance();save();draftRecord=null;editingDate=null;applyTheme();renderSettings();renderInput();toast('JSON 已匯入')}catch(err){alert('JSON 格式不正確')}e.target.value=''
   });
 
   if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
